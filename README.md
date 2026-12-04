@@ -7,12 +7,18 @@ its derived architecture as Markdown.
 go run ./cmd/go-harness check
 go run ./cmd/go-harness report
 go run ./cmd/go-harness report --root ../project-archimedes
+go run ./cmd/go-harness skill generate --name backend-architecture --use "Use when changing Go backend declarations."
 ```
 
-Both commands accept `--root` and `--config`. Config defaults to
+The commands accept `--root` and `--config`. Config defaults to
 `go-harness.yaml` in the target module. Relative config paths start at that
 module. Reports go to stdout. Exit status 1 means recognition or approval
 failed. Exit status 2 means invocation, config, parsing, or type loading failed.
+
+`skill generate` prints a complete `SKILL.md` from the effective config.
+`--use` sets the discovery description and `--name` sets the skill name.
+Save stdout to a skill directory named after the skill. The generator
+can run before Go source compiles or passes architecture checks.
 
 The optional `architecture.layers.domain` and `architecture.layers.application`
 sections specify module-relative paths. Domain `recursive_slices` defaults to
@@ -65,9 +71,11 @@ A `//goharness:domain:rootentity` doc directive on an original entity type marks
 it as an aggregate root. Canonical services may use those roots in exported
 parameter signatures by default. Aliases refer back to the original type.
 
-Structural rules inspect production source regardless of build tags. Typed
-rules and promoted method sets use the active Go build context. Run with each
-relevant build context to cover platform-specific signatures. Test files follow
-layout and naming, with production declaration approval skipped.
+Both `check` and `report` select source with the Go build constraints for the
+current platform and the tags passed to `--tags`. The default is an empty
+custom tag list. For example, run `go-harness check --tags debug,preview`.
+Use one invocation per build configuration. Inactive files are excluded from
+syntax checks, type checks, and reports. Active test files follow layout and
+naming, with production declaration approval skipped.
 
 The Archimedes settings policies remain in its existing backendcheck tool.

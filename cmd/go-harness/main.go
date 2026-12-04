@@ -18,7 +18,7 @@ import (
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 func run(args []string, stdout, stderr io.Writer) int {
-	var root, filename string
+	var root, filename, tags string
 	command := &cobra.Command{
 		Use: "go-harness", Short: "Check or report a Go module's architecture",
 		SilenceErrors: true, SilenceUsage: true,
@@ -28,12 +28,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 	command.SetErr(stderr)
 	command.PersistentFlags().StringVar(&root, "root", ".", "target Go module directory")
 	command.PersistentFlags().StringVar(&filename, "config", "", "configuration file relative to the module root, or an absolute path")
+	command.PersistentFlags().StringVar(&tags, "tags", "", "comma-separated or space-separated Go build tags for check and report")
 	command.AddCommand(
+		skillCommand(&root, &filename),
 		&cobra.Command{Use: "check", Short: "Check architecture against the configured rules", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, args []string) error {
-			return execute(root, filename, false, cmd.OutOrStdout(), cmd.ErrOrStderr())
+			return execute(root, filename, tags, false, cmd.OutOrStdout(), cmd.ErrOrStderr())
 		}},
 		&cobra.Command{Use: "report", Short: "Print the derived architecture as Markdown", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, args []string) error {
-			return execute(root, filename, true, cmd.OutOrStdout(), cmd.ErrOrStderr())
+			return execute(root, filename, tags, true, cmd.OutOrStdout(), cmd.ErrOrStderr())
 		}},
 	)
 	if err := command.Execute(); err != nil {
@@ -48,22 +50,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 var errViolations = errors.New("architecture violations")
 
-func execute(root, filename string, reports bool, stdout, stderr io.Writer) error {
-	root, err := filepath.Abs(root)
+func execute(root, filename, tags string, reports bool, stdout, stderr io.Writer) error {
+	root, filename, err := configPaths(root, filename)
 	if err != nil {
 		return err
-	}
-	if filename == "" {
-		filename = "go-harness.yaml"
-	}
-	if !filepath.IsAbs(filename) {
-		filename = filepath.Join(root, filename)
 	}
 	layout, rules, err := config.Load(root, filename)
 	if err != nil {
 		return fmt.Errorf("config: %w", err)
 	}
-	input, err := source.Parse(root)
+	input, err := source.Parse(root, tags)
 	if err != nil {
 		return fmt.Errorf("source: %w", err)
 	}
@@ -79,6 +75,19 @@ func execute(root, filename string, reports bool, stdout, stderr io.Writer) erro
 		return report.Render(stdout, architecture)
 	}
 	return printFindings(stderr, app.Check(architecture))
+}
+func configPaths(root, filename string) (string, string, error) {
+	root, err := filepath.Abs(root)
+	if err != nil {
+		return "", "", err
+	}
+	if filename == "" {
+		filename = "go-harness.yaml"
+	}
+	if !filepath.IsAbs(filename) {
+		filename = filepath.Join(root, filename)
+	}
+	return root, filename, nil
 }
 func printFindings(output io.Writer, diagnostics []modelvalue.Diagnostic) error {
 	slices.SortStableFunc(diagnostics, func(a, b modelvalue.Diagnostic) int {

@@ -89,8 +89,8 @@ func TestLayerLayouts(t *testing.T) {
 		{"flat", "    domain:\n      path: internal/domain\n", "internal/domain/a/b/value/id.go", "package bvalue\ntype ID int", "domain-layout"},
 		// Prevents nested slices from being rejected once recursion is enabled.
 		{"recursive", "    domain:\n      path: internal/domain\n      recursive_slices: true\n", "internal/domain/a/b/value/id.go", "package bvalue\ntype ID int", ""},
-		// Prevents a structurally invalid file hidden behind an inactive tag from escaping approval.
-		{"inactive file", "    domain:\n      path: internal/domain\n", "internal/domain/a/invalid.go", "//go:build harness_test_tag\n\npackage a\ntype Service struct{}", "service-filename"},
+		// Prevents an inactive tagged file from blocking the selected build.
+		{"inactive file", "    domain:\n      path: internal/domain\n", "internal/domain/a/invalid.go", "//go:build harness_test_tag\n\npackage a\ntype Service struct{}", ""},
 		// Prevents application recognition from depending on a configured domain.
 		{"application only", "    application:\n      path: internal/application\n", "internal/application/cart/app.go", "package cart\ntype App struct{}\nfunc NewApp() App { return App{} }", ""},
 		// Prevents an unprefixed entity package from passing under the default naming convention.

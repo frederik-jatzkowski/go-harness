@@ -6,6 +6,7 @@ import (
 	"github.com/frederik-jatzkowski/go-harness/internal/domain/model/entity"
 	"github.com/frederik-jatzkowski/go-harness/internal/domain/model/value"
 	"go/ast"
+	"go/build/constraint"
 	"go/token"
 	"path"
 	"regexp"
@@ -60,31 +61,18 @@ func (r Rule) Check(app modelentity.App, architecture modelentity.Architecture) 
 }
 func useCase(file modelvalue.File, entries []modelvalue.Declaration) []modelvalue.Diagnostic {
 	name := strings.TrimSuffix(strings.TrimPrefix(path.Base(file.Path), "app_"), ".go")
-	for _, group := range file.AST.Comments {
-		if group.End() > file.AST.Package {
-			break
-		}
-		for _, comment := range group.List {
-			switch comment.Text {
-			case "//go:build debug && !production":
-				name = strings.TrimSuffix(name, "_debug")
-			case "//go:build !debug || production":
-				name = strings.TrimSuffix(name, "_release")
-			}
-		}
+	required := useCaseName(name)
+	variant := required
+	if split := strings.LastIndexByte(name, '_'); split >= 0 && hasBuildConstraint(file.AST) {
+		variant = useCaseName(name[:split])
 	}
-	words := strings.Split(name, "_")
-	for i, word := range words {
-		words[i] = strings.ToUpper(word[:1]) + word[1:]
-	}
-	required := strings.Join(words, "")
 	var diagnostics []modelvalue.Diagnostic
 	count := 0
 	for _, d := range entries {
 		if d.File == file.Path && d.Receiver != "" && ast.IsExported(d.Name) {
 			count++
-			if !strings.Contains(d.Name, required) {
-				diagnostics = append(diagnostics, shared.NewService().Finding(d, "app-use-case", "exported method name must include "+required))
+			if !strings.Contains(d.Name, required) && !strings.Contains(d.Name, variant) {
+				diagnostics = append(diagnostics, shared.NewService().Finding(d, "app-use-case", "exported method name must include "+variant))
 			}
 		}
 	}
@@ -92,4 +80,29 @@ func useCase(file modelvalue.File, entries []modelvalue.Declaration) []modelvalu
 		diagnostics = append(diagnostics, modelvalue.Diagnostic{Position: token.Position{Filename: file.Path}, Rule: "app-use-case", Message: "declare an exported use-case method"})
 	}
 	return diagnostics
+}
+
+func hasBuildConstraint(file *ast.File) bool {
+	if file == nil {
+		return false
+	}
+	for _, group := range file.Comments {
+		if group.End() > file.Package {
+			break
+		}
+		for _, comment := range group.List {
+			if constraint.IsGoBuild(comment.Text) || constraint.IsPlusBuild(comment.Text) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func useCaseName(name string) string {
+	words := strings.Split(name, "_")
+	for i, word := range words {
+		words[i] = strings.ToUpper(word[:1]) + word[1:]
+	}
+	return strings.Join(words, "")
 }

@@ -5,6 +5,7 @@ import (
 	"github.com/frederik-jatzkowski/go-harness/internal/domain/model/value"
 
 	"go/ast"
+	"go/build"
 	"go/parser"
 	"go/token"
 	"go/types"
@@ -17,7 +18,9 @@ import (
 	"strings"
 )
 
-func Parse(root string) (modelvalue.Source, error) {
+func Parse(root, tags string) (modelvalue.Source, error) {
+	context := build.Default
+	context.BuildTags = strings.Fields(strings.ReplaceAll(tags, ",", " "))
 	manifest, err := os.ReadFile(filepath.Join(root, "go.mod"))
 	if err != nil {
 		return modelvalue.Source{}, err
@@ -61,6 +64,13 @@ func Parse(root string) (modelvalue.Source, error) {
 		if !entry.Type().IsRegular() {
 			return fmt.Errorf("Go source is not a regular file: %s", name)
 		}
+		active, err := context.MatchFile(filepath.Join(root, path.Dir(name)), entry.Name())
+		if err != nil {
+			return err
+		}
+		if !active {
+			return nil
+		}
 		file, err := parser.ParseFile(result.Positions, filepath.Join(root, name), nil, parser.ParseComments|parser.SkipObjectResolution)
 		if err != nil {
 			return err
@@ -71,7 +81,10 @@ func Parse(root string) (modelvalue.Source, error) {
 	if err != nil {
 		return modelvalue.Source{}, err
 	}
-	loaded, err := packages.Load(&packages.Config{Dir: root, Mode: packages.LoadSyntax | packages.NeedModule, Fset: result.TypePositions}, "./...")
+	loaded, err := packages.Load(&packages.Config{
+		Dir: root, Mode: packages.LoadSyntax | packages.NeedModule, Fset: result.TypePositions,
+		BuildFlags: []string{"-tags=" + strings.Join(context.BuildTags, ",")},
+	}, "./...")
 	if err != nil {
 		return modelvalue.Source{}, err
 	}

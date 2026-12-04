@@ -17,7 +17,7 @@ type inputTarget struct {
 func checkInputs(declaration modelvalue.Declaration, architecture modelentity.Architecture) []modelvalue.Diagnostic {
 	method, info := declaration.Function.Syntax, declaration.Function.Info
 	signature, ok := declaration.Type.(*types.Signature)
-	if !ok || method == nil || declaration.Receiver != "App" || !method.Name.IsExported() || isDebugOnlyStub(info, declaration, method) {
+	if !ok || method == nil || declaration.Receiver != "App" || !method.Name.IsExported() || immediatelyRejects(info, declaration, method) {
 		return nil
 	}
 	var inputs []inputTarget
@@ -38,12 +38,8 @@ func checkInputs(declaration modelvalue.Declaration, architecture modelentity.Ar
 	return findings
 }
 
-func isDebugOnlyStub(info *types.Info, declaration modelvalue.Declaration, method *ast.FuncDecl) bool {
-	if !slices.ContainsFunc(declaration.AST.Comments, func(group *ast.CommentGroup) bool {
-		return group.End() < declaration.AST.Package && slices.ContainsFunc(group.List, func(comment *ast.Comment) bool {
-			return comment.Text == "//go:build !debug || production"
-		})
-	}) || method.Body == nil || len(method.Body.List) != 1 {
+func immediatelyRejects(info *types.Info, declaration modelvalue.Declaration, method *ast.FuncDecl) bool {
+	if method.Body == nil || len(method.Body.List) != 1 {
 		return false
 	}
 	returned, ok := method.Body.List[0].(*ast.ReturnStmt)
@@ -51,11 +47,12 @@ func isDebugOnlyStub(info *types.Info, declaration modelvalue.Declaration, metho
 		return false
 	}
 	sentinel, ok := returned.Results[0].(*ast.SelectorExpr)
-	if !ok || sentinel.Sel.Name != "ErrDebugOnly" {
+	if !ok {
 		return false
 	}
 	object, ok := info.Uses[sentinel.Sel].(*types.Var)
-	return ok && object.Pkg() != nil && object.Pkg().Path() == declaration.ImportPath+"/dto"
+	return ok && object.Pkg() != nil && object.Pkg().Path() == declaration.ImportPath+"/dto" &&
+		object.Parent() == object.Pkg().Scope() && types.Identical(object.Type(), types.Universe.Lookup("error").Type())
 }
 
 func appendDomainValueFields(architecture modelentity.Architecture, inputs []inputTarget, target inputTarget, typ types.Type, visited map[types.Type]bool) []inputTarget {
