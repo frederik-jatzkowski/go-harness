@@ -1,0 +1,69 @@
+{{- define "declaration" -}}
+{{- if not .Receiver }}
+- {{inline .Signature}}
+{{- with .Comment}}
+
+{{indent "  " .}}
+{{- end}}
+{{- range .Methods}}
+  - {{inline .Signature}}
+{{- with .Comment}}
+
+{{indent "    " .}}
+{{- end}}
+{{- end}}
+{{- end}}
+{{- end -}}
+{{- define "unchecked" -}}
+{{- range .}}
+- `{{.Selector}}`
+{{- range .Packages}}
+  - `{{.}}`
+{{- end}}
+{{- end}}
+{{- end -}}
+# Architecture report
+
+Module {{inline .Module}}
+{{with .Domain}}
+## Domain
+
+### Services
+{{range .Services}}{{range .Declarations}}{{template "declaration" .}}{{end}}{{end}}
+
+### Entities
+{{range .Entities}}{{template "declaration" .Declaration}}{{end}}
+
+### Values
+{{range .Values}}{{template "declaration" .Declaration}}{{end}}
+
+### Repositories
+{{range .Repositories}}{{template "declaration" .Declaration}}{{end}}
+
+### Package functions
+{{range .Packages}}{{range .Functions}}{{template "declaration" .}}{{end}}{{end}}
+{{with .Unchecked}}
+### Unchecked
+{{template "unchecked" .}}
+{{end}}{{end}}
+{{with .Application}}
+## Application
+
+### Apps
+{{range .Apps}}{{range .Declarations}}{{template "declaration" .}}{{end}}{{end}}
+
+### DTOs
+{{range .Apps}}{{range .DTOs}}{{template "declaration" .Declaration}}{{end}}{{end}}
+
+### Mappings
+{{range .Apps}}{{range .Mappings}}{{template "declaration" .Declaration}}{{end}}{{end}}
+{{with .Unchecked}}
+### Unchecked
+{{template "unchecked" .}}
+{{end}}{{end}}
+{{with .Unchecked}}
+## Module
+
+### Unchecked
+{{template "unchecked" .}}
+{{end}}

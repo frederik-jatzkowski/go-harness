@@ -1,0 +1,73 @@
+# go-harness
+
+Check a Go module against built-in domain and application conventions, or print
+its derived architecture as Markdown.
+
+```sh
+go run ./cmd/go-harness check
+go run ./cmd/go-harness report
+go run ./cmd/go-harness report --root ../project-archimedes
+```
+
+Both commands accept `--root` and `--config`. Config defaults to
+`go-harness.yaml` in the target module. Relative config paths start at that
+module. Reports go to stdout. Exit status 1 means recognition or approval
+failed. Exit status 2 means invocation, config, parsing, or type loading failed.
+
+The optional `architecture.layers.domain` and `architecture.layers.application`
+sections specify module-relative paths. Domain `recursive_slices` defaults to
+false. Domain `domain_prefixed_packages` defaults to true, requiring names like
+`ordersentity`, `ordersvalue`, and `ordersrepository` based on the immediate
+owning slice. Set it to false to require `entity`, `value`, and `repository`.
+Domain `allow_anonymous_structs` defaults to false. It rejects inline struct
+types in package-level function and method signatures, including repository
+methods and named function types. Function bodies and named struct fields are
+outside this rule.
+Domain `allow_unnamed_interfaces` defaults to false. It rejects inline
+interface literals in package-level declarations and signatures. Generic
+constraints have their own setting, `allow_unnamed_constraints`, which defaults
+to true. Named repository interfaces can still embed other named interfaces.
+Function bodies are outside both rules.
+Domain `rules.max_types_per_file` defaults to 1. It counts package-level type
+definitions and aliases in handwritten production files. Use 0 to disable the
+limit.
+
+Domain `rules.require_slice_readme` defaults to false. Enabling it requires a
+regular `README.md` in each domain slice. Domain
+`rules.value.require_nested_value_validation` defaults to true and checks
+that a value's existing `Validate() error` validates nested values and
+array or slice elements that are domain values. Application
+`rules.app.require_domain_input_validation` defaults to true and requires
+leading domain-value validation guards on exported App operations. Both
+validation rules use active, type-checked Go source. The DTO sentinel option
+allows `ErrName = errors.New("message")` in `dto/errors.go` using the unaliased
+standard-library import.
+
+Enum discovery uses resolved package-level constants of locally defined
+integer or string types in the active Go build context. An `iota` group or a
+group with multiple distinct values and at least one named member identifies
+the type as an enum. Domain enums belong in value packages and application
+enums in DTO packages. Module-wide `architecture.enums.reserve_zero_value`
+and `require_text_marshaling` both default to true. They require a reserved Go
+zero value and the standard text marshal and unmarshal method signatures,
+including outside configured layers. Run the harness in additional build
+contexts to check their enum variants.
+Override individual rule settings under the layer's `rules` key. Omitted
+settings use defaults. See the expanded Archimedes config for every supported
+rule option.
+
+An explicit `unchecked` path covers that package's declarations. Layer-local
+selectors start at the layer path. Architecture-wide selectors start at the
+module root. A whole `**` segment matches zero or more directory segments.
+For example, `**/settings/**` includes the settings directory itself.
+
+A `//goharness:domain:rootentity` doc directive on an original entity type marks
+it as an aggregate root. Canonical services may use those roots in exported
+parameter signatures by default. Aliases refer back to the original type.
+
+Structural rules inspect production source regardless of build tags. Typed
+rules and promoted method sets use the active Go build context. Run with each
+relevant build context to cover platform-specific signatures. Test files follow
+layout and naming, with production declaration approval skipped.
+
+The Archimedes settings policies remain in its existing backendcheck tool.
