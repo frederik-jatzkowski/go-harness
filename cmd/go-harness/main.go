@@ -26,9 +26,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	command.SetArgs(args)
 	command.SetOut(stdout)
 	command.SetErr(stderr)
-	command.PersistentFlags().StringVar(&root, "root", ".", "target Go module directory")
-	command.PersistentFlags().StringVar(&filename, "config", "", "configuration file relative to the module root, or an absolute path")
-	command.PersistentFlags().StringVar(&tags, "tags", "", "comma-separated or space-separated Go build tags for check and report")
+	command.PersistentFlags().StringVarP(&root, "root", "R", ".", "target Go module directory")
+	command.PersistentFlags().StringVarP(&filename, "config", "c", "", "configuration file relative to the module root, or an absolute path")
+	command.PersistentFlags().StringVarP(&tags, "tags", "t", "", "comma-separated or space-separated Go build tags for check and report")
 	command.AddCommand(
 		skillCommand(&root, &filename),
 		&cobra.Command{Use: "check", Short: "Check architecture against the configured rules", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, args []string) error {

@@ -163,3 +163,15 @@ Run `go-harness check` from the target module. If this skill was generated with
 a custom `--config`, pass the same config to the check. Use `--tags tag1,tag2`
 to select a tagged build. Run one check for each build context relevant to
 the change.
+
+## Navigate the source
+
+Start from the most specific symbol, file, or package you already know.
+Use `rg -n -F 'SymbolName' <directory> -g '*.go'` for declarations and
+references, or `rg --files <directory>` when you only know the feature.
+Start in the configured layer or owning slice and widen the search as needed.
+
+Open the declaration once you find it. When several operations share a file,
+read their shared helper and compare the branches there. Follow only the
+callers, callees, or types needed to answer the question. Verify ownership,
+authorization, repository scopes, and publication behavior in the source.
