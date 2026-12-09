@@ -20,6 +20,14 @@ architecture:
     - cmd/**
     - internal/infrastructure/**
     - internal/presentation/**
+
+skill:
+  permissions:
+    service_definition: confirm
+    service_public_api: confirm
+    service_private_api: free
+    aggregate_root_existence: avoid
+    mapping_definition: ""
 ```
 
 Both layers are optional. A configured layer needs a clean, module-relative
@@ -80,3 +88,46 @@ Keys are relative to `architecture.enums`.
 | `require_text_marshaling` | `true` | Require the standard text marshal and unmarshal signatures. |
 
 See the [conventions](conventions.md#enums) for enum recognition and placement.
+
+## Skill permissions
+
+Set `skill.permissions` to generate agent guidance. Omit a key or leave its
+value empty to skip that item. An omitted or empty permissions map generates
+no Permissions section. Unknown keys and nonempty values outside the table
+below fail configuration loading. Architecture checks use the `architecture`
+rules.
+
+| Value | Agent behavior |
+|---|---|
+| `free` | Make the decision within the architecture rules and the user's request. |
+| `confirm` | Obtain explicit approval, preferably by showing the exact change in a plan snippet. Use the ask tool for decisions that need to be resolved separately. |
+| `avoid` | Make the specific change only when the user explicitly requests it. If a broader task depends on it, explain the dependency and wait for an explicit request. |
+
+Join a concept prefix and an axis with an underscore. For example,
+`entity_private_api` governs private entity operations.
+
+| Concept prefix | Supported axes |
+|---|---|
+| `domain_slice` | `existence`, `definition` |
+| `service` | `existence`, `definition`, `public_api`, `private_api` |
+| `repository` | `existence`, `definition`, `public_api` |
+| `aggregate_root` | `existence`, `definition` |
+| `entity` | `existence`, `definition`, `public_api`, `private_api` |
+| `value_object` | `existence`, `definition`, `public_api`, `private_api` |
+| `app` | `existence`, `definition`, `public_api`, `private_api` |
+| `use_case` | `existence`, `definition` |
+| `dto` | `existence`, `definition` |
+| `dto_error_sentinel` | `existence`, `definition` |
+| `mapping` | `existence`, `definition` |
+| `enum` | `existence`, `definition` |
+| `unchecked_package` | `existence`, `definition` |
+
+Existence covers introducing or removing the concept. Definition covers its
+declaration, state, invariants, ownership, or dependencies. Public and private
+API axes cover the corresponding operations, including their names,
+signatures, and behavior.
+
+Apply each configured permission to its part of the change. For example,
+changing an App dependency and its exported constructor signature applies both
+`app_definition` and `app_public_api`. One explicit approval can cover both
+when the plan shows both decisions.

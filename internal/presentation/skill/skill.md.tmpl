@@ -7,6 +7,18 @@ description: {{.Description}}
 
 # Go architecture
 
+{{if .Permissions -}}
+## Permissions
+
+Apply each configured permission to the part of the change it governs. For
+example, adding a private helper and changing an exported method applies both
+API permissions. One approved plan can cover multiple decisions when it spells
+out each change.
+
+{{range .Permissions -}}
+{{.}}
+{{end}}
+{{end -}}
 Choose the owning layer and package before writing a declaration. Use the existing
 feature name and its public types where they fit. Every checked package and
 package-level declaration needs a recognized role.

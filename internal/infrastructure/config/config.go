@@ -12,6 +12,7 @@ import (
 	"github.com/frederik-jatzkowski/go-harness/internal/domain/checks/layers/domain/valuerule/value"
 	"github.com/frederik-jatzkowski/go-harness/internal/domain/checks/value"
 	"github.com/frederik-jatzkowski/go-harness/internal/domain/model/value"
+	skillvalue "github.com/frederik-jatzkowski/go-harness/internal/domain/skill/value"
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/spf13/viper"
 	"os"
@@ -20,7 +21,12 @@ import (
 	"strings"
 )
 
-type fileConfig struct{ Architecture architectureConfig }
+type fileConfig struct {
+	Architecture architectureConfig
+	Skill        struct {
+		Permissions map[string]string
+	}
+}
 type architectureConfig struct {
 	Layers    layersConfig
 	Unchecked []string
@@ -57,11 +63,11 @@ type applicationConfig struct {
 	}
 }
 
-func Load(root, filename string) (modelvalue.Layout, checksvalue.Rules, error) {
+func Load(root, filename string) (modelvalue.Layout, checksvalue.Rules, map[string]string, error) {
 	v := viper.New()
 	v.SetConfigFile(filename)
 	if err := v.ReadInConfig(); err != nil {
-		return modelvalue.Layout{}, checksvalue.Rules{}, err
+		return modelvalue.Layout{}, checksvalue.Rules{}, nil, err
 	}
 	v.SetDefault("architecture.enums.reserve_zero_value", true)
 	v.SetDefault("architecture.enums.require_text_marshaling", true)
@@ -94,7 +100,11 @@ func Load(root, filename string) (modelvalue.Layout, checksvalue.Rules, error) {
 	}
 	var raw fileConfig
 	if err := v.UnmarshalExact(&raw, func(c *mapstructure.DecoderConfig) { c.WeaklyTypedInput = false; c.DecodeHook = nil }); err != nil {
-		return modelvalue.Layout{}, checksvalue.Rules{}, err
+		return modelvalue.Layout{}, checksvalue.Rules{}, nil, err
+	}
+	permissions := raw.Skill.Permissions
+	if err := skillvalue.ValidatePermissions(permissions); err != nil {
+		return modelvalue.Layout{}, checksvalue.Rules{}, nil, err
 	}
 	layout := modelvalue.Layout{Unchecked: raw.Architecture.Unchecked}
 	rules := checksvalue.Rules{Enums: raw.Architecture.Enums}
@@ -108,12 +118,12 @@ func Load(root, filename string) (modelvalue.Layout, checksvalue.Rules, error) {
 		rules.TypeCount.MaxTypesPerFile = d.Rules.MaxTypesPerFile
 		rules.SliceReadme.RequireSliceReadme = d.Rules.RequireSliceReadme
 		if d.Rules.MaxTypesPerFile < 0 {
-			return layout, rules, fmt.Errorf("max_types_per_file cannot be negative")
+			return layout, rules, nil, fmt.Errorf("max_types_per_file cannot be negative")
 		}
 		rules.Service, rules.Entity, rules.Value, rules.Repository = d.Rules.Service, d.Rules.Entity, d.Rules.Value, d.Rules.Repository
 		for _, visibility := range []string{rules.Entity.FieldVisibility, rules.Value.FieldVisibility} {
 			if visibility != "exported" && visibility != "unexported" {
-				return layout, rules, fmt.Errorf("field_visibility must be exported or unexported")
+				return layout, rules, nil, fmt.Errorf("field_visibility must be exported or unexported")
 			}
 		}
 	}
@@ -121,7 +131,7 @@ func Load(root, filename string) (modelvalue.Layout, checksvalue.Rules, error) {
 		layout.Application = &modelvalue.LayerLayout{Path: a.Path, Unchecked: a.Unchecked}
 		rules.App, rules.DTO, rules.Mapping = a.Rules.App, a.Rules.DTO, a.Rules.Mapping
 	}
-	return layout, rules, validate(root, layout)
+	return layout, rules, permissions, validate(root, layout)
 }
 func validate(root string, layout modelvalue.Layout) error {
 	selectors := append([]string(nil), layout.Unchecked...)

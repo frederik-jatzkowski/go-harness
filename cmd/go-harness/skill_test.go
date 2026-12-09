@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -107,5 +109,50 @@ func TestRejectInvalidSkillArguments(t *testing.T) {
 				t.Fatalf("exit %d, stdout %q, stderr %q", code, &output, &diagnostics)
 			}
 		})
+	}
+}
+
+// Prevents blank permissions from adding guidance and configured permissions from losing their distinct wording.
+func TestSkillPermissions(t *testing.T) {
+	root := fixture(t, map[string]string{"go-harness.yaml": "architecture: {}"})
+	args := []string{"skill", "generate", "--root", root, "--name", "orders", "--use", "For editing orders."}
+	const heading = "## Permissions"
+	for _, tc := range []struct {
+		policy, diagnostic string
+		items              []string
+	}{
+		// Prevents an omitted or empty permissions map from producing an empty section.
+		{policy: ""},
+		// Prevents an explicit empty map from producing an empty section.
+		{policy: "skill:\n  permissions: {}\n"},
+		// Prevents an empty scalar and an empty string from generating numbered items.
+		{policy: "skill:\n  permissions:\n    entity_definition:\n    entity_public_api: \"\"\n"},
+		// Prevents blank entries from being rendered or leaving gaps in numbering.
+		{policy: "skill:\n  permissions:\n    service_definition: confirm\n    service_public_api:\n    service_private_api: free\n    aggregate_root_existence: avoid\n",
+			items: []string{"1. **Service definition.** Before you", "2. **Service private API.** You may", "3. **Aggregate root existence.** You may", "only when the user explicitly requests that specific change"}},
+		// Prevents an invalid value from looking like a valid omission.
+		{policy: "skill:\n  permissions:\n    service_private_api: inherit\n", diagnostic: "skill.permissions.service_private_api must be free, confirm, or avoid"},
+		// Prevents unsupported concept axes from being silently ignored.
+		{policy: "skill:\n  permissions:\n    dto_private_api: free\n", diagnostic: "unknown skill.permissions.dto_private_api"},
+	} {
+		if err := os.WriteFile(filepath.Join(root, "go-harness.yaml"), []byte("architecture: {}\n"+tc.policy), 0600); err != nil {
+			t.Fatal(err)
+		}
+		var output, diagnostics bytes.Buffer
+		code := run(args, &output, &diagnostics)
+		if tc.diagnostic != "" {
+			if code != 2 || output.Len() != 0 || !strings.Contains(diagnostics.String(), tc.diagnostic) {
+				t.Fatalf("exit %d, stdout %q, stderr %q", code, &output, &diagnostics)
+			}
+			continue
+		}
+		if code != 0 || strings.Contains(output.String(), heading) != (len(tc.items) > 0) || strings.Contains(output.String(), "**Service public API.**") {
+			t.Fatalf("exit %d, stdout %q, stderr %q", code, &output, &diagnostics)
+		}
+		for _, item := range tc.items {
+			if !strings.Contains(output.String(), item) {
+				t.Errorf("missing %q", item)
+			}
+		}
 	}
 }

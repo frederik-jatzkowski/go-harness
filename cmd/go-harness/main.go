@@ -54,7 +54,7 @@ func execute(root, filename, tags string, request *reportRequest, stdout, stderr
 	if err != nil {
 		return err
 	}
-	layout, rules, err := config.Load(root, filename)
+	layout, rules, _, err := config.Load(root, filename)
 	if err != nil {
 		return fmt.Errorf("config: %w", err)
 	}

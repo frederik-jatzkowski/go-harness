@@ -7,6 +7,49 @@ description: "Use when adding or changing Go declarations, packages, or signatur
 
 # Go architecture
 
+## Permissions
+
+Apply each configured permission to the part of the change it governs. For
+example, adding a private helper and changing an exported method applies both
+API permissions. One approved plan can cover multiple decisions when it spells
+out each change.
+
+1. **Domain slice existence.** Before you introduce or remove domain slices, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+2. **Domain slice definition.** Before you rename or move domain slices, or change their scope, nesting, or ownership, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+3. **Service existence.** You may introduce or remove Services within the architecture rules and the user's request.
+4. **Service definition.** You may change Service type declarations, fields, or dependencies within the architecture rules and the user's request.
+5. **Service public API.** You may add, change, or remove exported Service constructors or methods within the architecture rules and the user's request.
+6. **Service private API.** You may add, change, or remove unexported Service methods or helpers within the architecture rules and the user's request.
+7. **Repository existence.** Before you introduce or remove repository contracts, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+8. **Repository definition.** Before you rename repository interfaces or change their responsibility, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+9. **Repository public API.** Before you add, change, or remove repository operations, including operations inherited through embedding, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+10. **Aggregate root existence.** Before you designate an entity as an aggregate root or remove that designation, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+11. **Aggregate root definition.** Before you change which entities an aggregate root owns or which invariants it protects, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+12. **Entity existence.** You may introduce or remove entity types within the architecture rules and the user's request.
+13. **Entity definition.** You may change entity names, identities, fields, relationships, or invariants within the architecture rules and the user's request.
+14. **Entity public API.** You may add, change, or remove exported entity operations within the architecture rules and the user's request.
+15. **Entity private API.** You may add, change, or remove unexported entity operations or helpers within the architecture rules and the user's request.
+16. **Value object existence.** You may introduce or remove value types within the architecture rules and the user's request.
+17. **Value object definition.** You may change value type names, representations, fields, or invariants within the architecture rules and the user's request.
+18. **Value object public API.** You may add, change, or remove exported value operations within the architecture rules and the user's request.
+19. **Value object private API.** You may add, change, or remove unexported value operations or helpers within the architecture rules and the user's request.
+20. **App existence.** You may introduce or remove Apps within the architecture rules and the user's request.
+21. **App definition.** You may change App type declarations, fields, dependencies, or use-case ownership within the architecture rules and the user's request.
+22. **App public API.** You may add, change, or remove exported App constructors or methods within the architecture rules and the user's request.
+23. **App private API.** You may add, change, or remove unexported App methods or helpers within the architecture rules and the user's request.
+24. **Use case existence.** You may introduce or remove application use cases within the architecture rules and the user's request.
+25. **Use case definition.** You may change use-case names, responsibilities, business inputs, or outcomes within the architecture rules and the user's request.
+26. **DTO existence.** You may introduce or remove DTO types within the architecture rules and the user's request.
+27. **DTO definition.** You may change DTO names, fields, tags, or request and response shapes within the architecture rules and the user's request.
+28. **DTO error sentinel existence.** You may introduce or remove DTO error sentinels within the architecture rules and the user's request.
+29. **DTO error sentinel definition.** You may change DTO error sentinel names, messages, or meanings within the architecture rules and the user's request.
+30. **Mapping existence.** You may introduce or remove mapping functions within the architecture rules and the user's request.
+31. **Mapping definition.** You may change mapping names, signatures, or conversions within the architecture rules and the user's request.
+32. **Enum existence.** You may introduce or remove enum types within the architecture rules and the user's request.
+33. **Enum definition.** You may change enum type names, membership, member names, or underlying values within the architecture rules and the user's request.
+34. **Unchecked package existence.** Before you exempt packages from architecture rules or remove exemptions, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+35. **Unchecked package definition.** Before you change the scope or placement of an unchecked package exemption, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+
 Choose the owning layer and package before writing a declaration. Use the existing
 feature name and its public types where they fit. Every checked package and
 package-level declaration needs a recognized role.

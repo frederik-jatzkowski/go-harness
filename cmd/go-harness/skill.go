@@ -17,11 +17,11 @@ func skillCommand(root, filename *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			layout, rules, err := config.Load(root, filename)
+			layout, rules, permissions, err := config.Load(root, filename)
 			if err != nil {
 				return fmt.Errorf("config: %w", err)
 			}
-			return skill.Render(cmd.OutOrStdout(), name, purpose, layout, rules)
+			return skill.Render(cmd.OutOrStdout(), name, purpose, layout, rules, permissions)
 		},
 	}
 	generate.Flags().StringVar(&name, "name", "", "skill name in lowercase hyphenated form")

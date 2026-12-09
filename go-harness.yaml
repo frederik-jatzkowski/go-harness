@@ -9,3 +9,41 @@ architecture:
     - cmd/**
     - internal/infrastructure/**
     - internal/presentation/**
+
+skill:
+  permissions:
+    domain_slice_existence: confirm
+    domain_slice_definition: confirm
+    service_existence: free
+    service_definition: free
+    service_public_api: free
+    service_private_api: free
+    repository_existence: confirm
+    repository_definition: confirm
+    repository_public_api: confirm
+    aggregate_root_existence: confirm
+    aggregate_root_definition: confirm
+    entity_existence: free
+    entity_definition: free
+    entity_public_api: free
+    entity_private_api: free
+    value_object_existence: free
+    value_object_definition: free
+    value_object_public_api: free
+    value_object_private_api: free
+    app_existence: free
+    app_definition: free
+    app_public_api: free
+    app_private_api: free
+    use_case_existence: free
+    use_case_definition: free
+    dto_existence: free
+    dto_definition: free
+    dto_error_sentinel_existence: free
+    dto_error_sentinel_definition: free
+    mapping_existence: free
+    mapping_definition: free
+    enum_existence: free
+    enum_definition: free
+    unchecked_package_existence: confirm
+    unchecked_package_definition: confirm
