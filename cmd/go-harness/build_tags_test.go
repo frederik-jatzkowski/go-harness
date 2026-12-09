@@ -28,7 +28,7 @@ func TestSelectedBuildTags(t *testing.T) {
 			if code := run(append([]string{"check"}, flags...), &output, &diagnostics); code != 0 {
 				t.Fatalf("check exit %d: %s", code, &diagnostics)
 			}
-			if code := run(append([]string{"report"}, flags...), &output, &diagnostics); code != 0 || !strings.Contains(output.String(), test.selected) || strings.Contains(output.String(), test.excluded) {
+			if code := run(append([]string{"report", "application"}, flags...), &output, &diagnostics); code != 0 || !strings.Contains(output.String(), test.selected) || strings.Contains(output.String(), test.excluded) {
 				t.Fatalf("report exit %d: %s\n%s", code, &diagnostics, &output)
 			}
 		})

@@ -18,7 +18,7 @@ import (
 	"strings"
 )
 
-func Parse(root, tags string) (modelvalue.Source, error) {
+func Parse(root, tags string, withoutVCS bool) (modelvalue.Source, error) {
 	context := build.Default
 	context.BuildTags = strings.Fields(strings.ReplaceAll(tags, ",", " "))
 	manifest, err := os.ReadFile(filepath.Join(root, "go.mod"))
@@ -81,10 +81,15 @@ func Parse(root, tags string) (modelvalue.Source, error) {
 	if err != nil {
 		return modelvalue.Source{}, err
 	}
-	loaded, err := packages.Load(&packages.Config{
+	options := &packages.Config{
 		Dir: root, Mode: packages.LoadSyntax | packages.NeedModule, Fset: result.TypePositions,
 		BuildFlags: []string{"-tags=" + strings.Join(context.BuildTags, ",")},
-	}, "./...")
+	}
+	if withoutVCS {
+		options.BuildFlags = append(options.BuildFlags, "-buildvcs=false")
+		options.Env = append(os.Environ(), "GOVCS=*:off")
+	}
+	loaded, err := packages.Load(options, "./...")
 	if err != nil {
 		return modelvalue.Source{}, err
 	}

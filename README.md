@@ -5,8 +5,8 @@ its derived architecture as Markdown.
 
 ```sh
 go run ./cmd/go-harness check
-go run ./cmd/go-harness report
-go run ./cmd/go-harness report --root ../project-archimedes
+go run -buildvcs=false ./cmd/go-harness report domain
+go run -buildvcs=false ./cmd/go-harness report application --root ../project-archimedes
 go run ./cmd/go-harness skill generate --name backend-architecture --use "Use when changing Go backend declarations."
 ```
 
@@ -79,3 +79,18 @@ syntax checks, type checks, and reports. Active test files follow layout and
 naming, with production declaration approval skipped.
 
 The Archimedes settings policies remain in its existing backendcheck tool.
+
+## Layer reports
+
+Use `go-harness report domain` or `go-harness report application` to print one
+layer as Markdown. Filter to a subset with a comma-separated concept list.
+Domain concepts are `service,repo,entity,value,unchecked`. Application concepts
+are `app,dto,mapping,unchecked`. Use `--link-prefix=../` when saving under
+`docs/` so source links resolve from the report.
+
+Full reports require no version control. Add `--diff` to filter the current
+model to changes against `HEAD`, or supply `--base=<commit>` alongside
+`--diff`. Diff reports show a declaration snippet only when its own file
+changed. Add new files to the index with `git add --intent-to-add` to include
+them. Each directory selected by the layer's unchecked selectors lists its own
+production Go files.

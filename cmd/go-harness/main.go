@@ -7,6 +7,7 @@ import (
 	"github.com/frederik-jatzkowski/go-harness/internal/application/harness"
 	"github.com/frederik-jatzkowski/go-harness/internal/domain/model/value"
 	"github.com/frederik-jatzkowski/go-harness/internal/infrastructure/config"
+	"github.com/frederik-jatzkowski/go-harness/internal/infrastructure/git"
 	"github.com/frederik-jatzkowski/go-harness/internal/infrastructure/source"
 	"github.com/frederik-jatzkowski/go-harness/internal/presentation/report"
 	"github.com/spf13/cobra"
@@ -32,11 +33,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	command.AddCommand(
 		skillCommand(&root, &filename),
 		&cobra.Command{Use: "check", Short: "Check architecture against the configured rules", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, args []string) error {
-			return execute(root, filename, tags, false, cmd.OutOrStdout(), cmd.ErrOrStderr())
+			return execute(root, filename, tags, nil, cmd.OutOrStdout(), cmd.ErrOrStderr())
 		}},
-		&cobra.Command{Use: "report", Short: "Print the derived architecture as Markdown", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, args []string) error {
-			return execute(root, filename, tags, true, cmd.OutOrStdout(), cmd.ErrOrStderr())
-		}},
+		reportCommand(&root, &filename, &tags),
 	)
 	if err := command.Execute(); err != nil {
 		if errors.Is(err, errViolations) {
@@ -50,7 +49,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 var errViolations = errors.New("architecture violations")
 
-func execute(root, filename, tags string, reports bool, stdout, stderr io.Writer) error {
+func execute(root, filename, tags string, request *reportRequest, stdout, stderr io.Writer) error {
 	root, filename, err := configPaths(root, filename)
 	if err != nil {
 		return err
@@ -59,7 +58,7 @@ func execute(root, filename, tags string, reports bool, stdout, stderr io.Writer
 	if err != nil {
 		return fmt.Errorf("config: %w", err)
 	}
-	input, err := source.Parse(root, tags)
+	input, err := source.Parse(root, tags, request != nil)
 	if err != nil {
 		return fmt.Errorf("source: %w", err)
 	}
@@ -71,8 +70,16 @@ func execute(root, filename, tags string, reports bool, stdout, stderr io.Writer
 	if len(diagnostics) > 0 {
 		return printFindings(stderr, diagnostics)
 	}
-	if reports {
-		return report.Render(stdout, architecture)
+	if request != nil {
+		var changedPaths func() (map[string]bool, error)
+		if request.diff {
+			changedPaths = func() (map[string]bool, error) { return git.ChangedPaths(root, request.base) }
+		}
+		view, err := app.BuildReport(architecture, input, request.selection.Layer, request.selection.Concepts, changedPaths)
+		if err != nil {
+			return err
+		}
+		return report.Render(stdout, view, request.linkPrefix)
 	}
 	return printFindings(stderr, app.Check(architecture))
 }

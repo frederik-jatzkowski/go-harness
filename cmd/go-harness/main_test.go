@@ -28,7 +28,7 @@ func (Item) Get() int { return 1 }
 		code                        int
 	}{
 		// Prevents a report from disappearing while a package has a rule violation.
-		{name: "report despite rule violation", config: domain, service: service, item: item, command: "report", expected: "Get returns the item."},
+		{name: "report despite rule violation", config: domain, service: service, item: item, command: "report", expected: "type Item struct"},
 		// Prevents a nested alias from bypassing the default Service boundary.
 		{name: "default rejects nested alias", config: domain, service: service, item: item, command: "check", expected: "service-aggregate-root", code: 1},
 		// Prevents a marked type from being rejected when reached through an alias.
@@ -42,7 +42,7 @@ func (Item) Get() int { return 1 }
 		// Prevents source under an omitted layer from silently bypassing package coverage.
 		{name: "omitted layer", config: "architecture: {}\n", service: service, item: item, command: "check", expected: "explicit unchecked path", code: 1},
 		// Prevents a deliberately exempt module from requiring a placeholder layer.
-		{name: "explicit unchecked", config: "architecture:\n  unchecked: [internal/**]\n", service: service, item: item, command: "report", expected: "### Unchecked"},
+		{name: "explicit unchecked", config: domain + "      unchecked: [orders/**]\n", service: service, item: item, command: "report", expected: "### unchecked"},
 		// Prevents overlapping wildcard selectors from choosing a winner by list order.
 		{name: "selector collision", config: domain + "      unchecked: ['**/entity/**', 'orders/**']\n", service: service, item: item, command: "check", expected: "overlapping unchecked selectors", code: 2},
 		// Prevents misspelled rule keys from silently falling through to defaults.
@@ -62,7 +62,11 @@ func (Item) Get() int { return 1 }
 				"internal/domain/orders/entity/alias.go": "package ordersentity\n" + alias,
 			})
 			var stdout, stderr bytes.Buffer
-			if code := run([]string{test.command, "--root", root}, &stdout, &stderr); code != test.code {
+			args := []string{test.command, "--root", root}
+			if test.command == "report" {
+				args = append(args, "domain")
+			}
+			if code := run(args, &stdout, &stderr); code != test.code {
 				t.Fatalf("exit %d, want %d\n%s\n%s", code, test.code, &stdout, &stderr)
 			}
 			if test.code != 0 {
