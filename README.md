@@ -11,3 +11,4 @@ code review and architecture skills tailored to a module's configuration.
 - [Conventions](docs/conventions.md) explains where declarations belong and what the checker expects.
 - [Configuration](docs/config.md) lists supported keys and defaults.
 - [Reports](docs/reports.md) shows how to orient yourself in a change and follow it into the source.
+- [Generated architecture skill](.agents/skills/backend-architecture/SKILL.md) shows the conventions enforced in this repository.
