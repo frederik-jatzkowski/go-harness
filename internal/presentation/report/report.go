@@ -58,13 +58,6 @@ func renderEntry(buffer *bytes.Buffer, positions *token.FileSet, entry reportval
 		}
 		fmt.Fprintf(buffer, "%s%s\n\n", indent, fence)
 	}
-	if len(entry.References) > 0 {
-		links := make([]string, 0, len(entry.References))
-		for _, reference := range entry.References {
-			links = append(links, link(reference, prefix))
-		}
-		fmt.Fprintf(buffer, "\n%sReferences %s\n\n", indent, strings.Join(links, ", "))
-	}
 	for _, child := range entry.Children {
 		if err := renderEntry(buffer, positions, child, indent, prefix); err != nil {
 			return err
