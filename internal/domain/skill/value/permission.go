@@ -32,6 +32,8 @@ func Permissions() []Permission {
 		{"value_object_definition", "Value object definition", "change value type names, representations, fields, or invariants"},
 		{"value_object_public_api", "Value object public API", "add, change, or remove exported value operations"},
 		{"value_object_private_api", "Value object private API", "add, change, or remove unexported value operations or helpers"},
+		{"config_existence", "Config existence", "introduce or remove domain config structs"},
+		{"config_definition", "Config definition", "change domain config struct names, placement, fields, field types, or tags"},
 		{"app_existence", "App existence", "introduce or remove Apps"},
 		{"app_definition", "App definition", "change App type declarations, fields, dependencies, or use-case ownership"},
 		{"app_public_api", "App public API", "add, change, or remove exported App constructors or methods"},

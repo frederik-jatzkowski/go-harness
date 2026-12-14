@@ -156,3 +156,29 @@ func TestSkillPermissions(t *testing.T) {
 		}
 	}
 }
+
+// Prevents domain config edits from losing their default confirmation guidance or overriding explicit policies.
+func TestSkillConfigPermissions(t *testing.T) {
+	const domain = "architecture:\n  layers:\n    domain:\n      path: internal/domain\n"
+	for _, tc := range []struct {
+		policy, existence, definition string
+	}{
+		// Reports both confirmation defaults even when the permissions map is absent.
+		{"", "Before you introduce or remove domain config structs", "Before you change domain config struct"},
+		// Honors a configured override and allows a blank value to suppress an item.
+		{"skill:\n  permissions:\n    config_existence: free\n    config_definition: \"\"\n", "You may introduce or remove domain config structs", ""},
+	} {
+		root := fixture(t, map[string]string{
+			"go-harness.yaml":       domain + tc.policy,
+			"internal/domain/.keep": "",
+		})
+		var output, diagnostics bytes.Buffer
+		code := run([]string{"skill", "generate", "--root", root, "--name", "orders", "--use", "For editing orders."}, &output, &diagnostics)
+		guide := output.String()
+		if code != 0 || !strings.Contains(guide, "**Config existence.** "+tc.existence) ||
+			strings.Contains(guide, "**Config definition.**") != (tc.definition != "") ||
+			(tc.definition != "" && !strings.Contains(guide, "**Config definition.** "+tc.definition)) {
+			t.Fatalf("exit %d, stdout %q, stderr %q", code, &output, &diagnostics)
+		}
+	}
+}

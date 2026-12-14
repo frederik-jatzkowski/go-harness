@@ -37,6 +37,7 @@ matches its directory.
 | Domain operations | Slice root | `orders` |
 | Entities | `entity` | `{{if .Layout.DomainPrefixedPackages}}orders{{end}}entity` |
 | Value types | `value` | `{{if .Layout.DomainPrefixedPackages}}orders{{end}}value` |
+| Authored config structs | `config` | `{{if .Layout.DomainPrefixedPackages}}orders{{end}}config` |
 | Repository contracts | `repository` | `{{if .Layout.DomainPrefixedPackages}}orders{{end}}repository` |
 
 - Put Service code in `service.go` or `service_<operation>.go`. If the slice
@@ -45,6 +46,7 @@ matches its directory.
   use `NewService(...) Service`{{if .Rules.Service.AllowConstructorError}} or
   `NewService(...) (Service, error)`{{end}}.
   {{if .Rules.Service.AllowPrivateHelpers}}Private free helpers are allowed.{{else}}Put helpers on the Service as private methods.{{end}}
+- Config packages contain named struct definitions and imports. Put authored data in the owning settings catalog.
 - Make entity struct fields {{.Rules.Entity.FieldVisibility}} and value struct
   fields {{.Rules.Value.FieldVisibility}}. Repository packages contain explicit
   named interface definitions.

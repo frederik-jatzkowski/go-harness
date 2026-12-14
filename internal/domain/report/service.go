@@ -34,7 +34,7 @@ func (Service) ParseSelection(layer, concepts string, specified bool) (reportval
 
 func conceptOrder(layer string) []string {
 	if layer == "domain" {
-		return []string{"service", "repo", "entity", "value", "unchecked"}
+		return []string{"service", "repo", "entity", "value", "config", "unchecked"}
 	}
 	return []string{"app", "dto", "mapping", "unchecked"}
 }
@@ -162,12 +162,15 @@ func (b Service) domain(layer modelentity.DomainLayer) {
 		if service := slice.Service(); service != nil {
 			b.add(section, "service", "", b.roots(service.Declarations(), "Service", service.Path()))
 		}
-		var entities, values, repos []reportvalue.Entry
+		var entities, values, configs, repos []reportvalue.Entry
 		for _, item := range slice.Entities() {
 			entities = append(entities, b.definition(item.Declaration()))
 		}
 		for _, item := range slice.Values() {
 			values = append(values, b.definition(item.Declaration()))
+		}
+		for _, item := range slice.Configs() {
+			configs = append(configs, b.definition(item))
 		}
 		for _, item := range slice.Repositories() {
 			decl := item.Declaration()
@@ -178,6 +181,7 @@ func (b Service) domain(layer modelentity.DomainLayer) {
 		b.add(section, "repo", "", repos)
 		b.add(section, "entity", "", entities)
 		b.add(section, "value", "", values)
+		b.add(section, "config", "", configs)
 	}
 	b.unchecked(layer.Root(), layer.Unchecked(), func(dir string) string {
 		for candidate := path.Dir(dir); candidate != "."; candidate = path.Dir(candidate) {

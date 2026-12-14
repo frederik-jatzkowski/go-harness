@@ -49,7 +49,7 @@ Keys are relative to `architecture.layers.domain`.
 | Key | Default | Effect |
 |---|---|---|
 | `recursive_slices` | `false` | Allow child slices below top-level slices. |
-| `domain_prefixed_packages` | `true` | Require names like `ordersentity` using the immediate slice name. Set to `false` for `entity`, `value`, and `repository`. |
+| `domain_prefixed_packages` | `true` | Require names like `ordersentity` and `ordersconfig` using the immediate slice name. Set to `false` for `entity`, `value`, `config`, and `repository`. |
 | `allow_anonymous_structs` | `false` | Allow inline structs in package-level signatures, including callbacks and named function types. Named struct fields and function bodies are outside this rule. |
 | `allow_unnamed_interfaces` | `false` | Allow inline interfaces in package-level declarations and signatures. Generic constraints have a separate option. |
 | `allow_unnamed_constraints` | `true` | Allow inline generic constraints. |
@@ -91,11 +91,12 @@ See the [conventions](conventions.md#enums) for enum recognition and placement.
 
 ## Skill permissions
 
-Set `skill.permissions` to generate agent guidance. Omit a key or leave its
-value empty to skip that item. An omitted or empty permissions map generates
-no Permissions section. Unknown keys and nonempty values outside the table
-below fail configuration loading. Architecture checks use the `architecture`
-rules.
+Set `skill.permissions` to generate agent guidance. With a configured domain
+layer, omitted `config_existence` and `config_definition` both default to
+`confirm`. Other omitted keys skip the item. Set a permission to an explicit
+empty string (`""`) to skip that item, including one with a default.
+Unknown keys and nonempty values outside the table below fail configuration
+loading. Architecture checks use the `architecture` rules.
 
 | Value | Agent behavior |
 |---|---|
@@ -114,6 +115,7 @@ Join a concept prefix and an axis with an underscore. For example,
 | `aggregate_root` | `existence`, `definition` |
 | `entity` | `existence`, `definition`, `public_api`, `private_api` |
 | `value_object` | `existence`, `definition`, `public_api`, `private_api` |
+| `config` | `existence`, `definition` |
 | `app` | `existence`, `definition`, `public_api`, `private_api` |
 | `use_case` | `existence`, `definition` |
 | `dto` | `existence`, `definition` |

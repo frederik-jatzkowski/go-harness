@@ -46,7 +46,7 @@ comma-separated list with `--concepts`.
 
 | Layer | Concepts |
 |---|---|
-| `domain` | `service,repo,entity,value,unchecked` |
+| `domain` | `service,repo,entity,value,config,unchecked` |
 | `application` | `app,dto,mapping,unchecked` |
 
 For example, save a repository contract report under an existing `docs/`

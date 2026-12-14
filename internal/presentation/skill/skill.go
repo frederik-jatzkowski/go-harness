@@ -39,7 +39,7 @@ func Render(output io.Writer, name, purpose string, layout modelvalue.Layout, ru
 	if err != nil {
 		return err
 	}
-	view := content{Name: name, Description: string(description), Layout: layout, Rules: rules, Permissions: permissionItems(permissions)}
+	view := content{Name: name, Description: string(description), Layout: layout, Rules: rules, Permissions: permissionItems(permissions, layout.Domain != nil)}
 	compiled, err := template.New("skill").Parse(strings.ReplaceAll(document, "\r\n", "\n"))
 	if err != nil {
 		return err
@@ -52,11 +52,15 @@ func Render(output io.Writer, name, purpose string, layout modelvalue.Layout, ru
 	return err
 }
 
-func permissionItems(values map[string]string) []string {
+func permissionItems(values map[string]string, hasDomain bool) []string {
 	var items []string
 	for _, permission := range skillvalue.Permissions() {
+		policy, configured := values[permission.Key]
+		if !configured && hasDomain && (permission.Key == "config_existence" || permission.Key == "config_definition") {
+			policy = "confirm"
+		}
 		var text string
-		switch values[permission.Key] {
+		switch policy {
 		case "":
 			continue
 		case "free":

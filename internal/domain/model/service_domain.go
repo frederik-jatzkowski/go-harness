@@ -32,6 +32,7 @@ func domainLayer(source modelvalue.Source, layout modelvalue.Layout, groups map[
 	services := map[string]modelentity.Service{}
 	entities := map[string][]modelentity.Entity{}
 	values := map[string][]modelentity.Value{}
+	configs := map[string][]modelvalue.Declaration{}
 	repositories := map[string][]modelentity.Repository{}
 	for _, dir := range slices.Sorted(maps.Keys(groups)) {
 		files := groups[dir]
@@ -60,7 +61,17 @@ func domainLayer(source modelvalue.Source, layout modelvalue.Layout, groups map[
 		diagnostics = append(diagnostics, packageNames(source, files, name)...)
 		entries, findings := declarations(source, files, role, docs)
 		diagnostics = append(diagnostics, findings...)
-		if role == "service" {
+		if role == "config" {
+			for _, entry := range entries {
+				if spec, ok := entry.Node.(*ast.TypeSpec); ok && !spec.Assign.IsValid() {
+					if _, ok := spec.Type.(*ast.StructType); ok {
+						configs[slicePath] = append(configs[slicePath], entry)
+						continue
+					}
+				}
+				diagnostics = append(diagnostics, diagnostic(entry.Position, "recognition", "config packages only allow named struct definitions"))
+			}
+		} else if role == "service" {
 			services[slicePath] = modelentity.NewService(dir, entries, files)
 		} else {
 			names := map[string]bool{}
@@ -113,7 +124,7 @@ func domainLayer(source modelvalue.Source, layout modelvalue.Layout, groups map[
 		if item, ok := services[slicePath]; ok {
 			service = &item
 		}
-		slice := modelentity.NewDomainSlice(slicePath, service, entities[slicePath], values[slicePath], repositories[slicePath], descendants, source.Readmes[path.Join(domain.Path, slicePath)])
+		slice := modelentity.NewDomainSlice(slicePath, service, entities[slicePath], values[slicePath], configs[slicePath], repositories[slicePath], descendants, source.Readmes[path.Join(domain.Path, slicePath)])
 		switch {
 		case slicePath == "." || path.Dir(slicePath) == ".":
 			roots = append(roots, slice)
@@ -134,7 +145,7 @@ func domainRole(dir string, recursive bool) (string, string, bool) {
 	role := "service"
 	for i, part := range parts {
 		switch part {
-		case "entity", "value", "repository", "settings":
+		case "entity", "value", "repository", "config", "settings":
 			if part == "settings" {
 				return "", "", false
 			}
