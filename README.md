@@ -1,5 +1,7 @@
 # go-harness
 
+![A Go gopher inspects service architecture and generates checks, reports, and agent skills.](docs/images/go-harness-hero.png)
+
 **Keep the architecture of your Go services checkable, for people and coding agents.**
 
 go-harness checks Go modules that have domain and application layers. It reads your
