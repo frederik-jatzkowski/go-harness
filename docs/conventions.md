@@ -15,6 +15,7 @@ A slice's root package matches the directory name.
 | Domain operations | Slice root | `orders` |
 | Entities | `entity` | `ordersentity` |
 | Value types | `value` | `ordersvalue` |
+| Config structs | `config` | `ordersconfig` |
 | Repository contracts | `repository` | `ordersrepository` |
 
 - Define a non-generic `Service` struct when the slice needs one. Put
@@ -23,6 +24,8 @@ A slice's root package matches the directory name.
   `(Service, error)`. Private free helpers are allowed by default.
 - Keep entity struct fields unexported and value struct fields exported.
   Repository packages contain named interface definitions.
+- Limit config packages to named struct definitions and imports. Aliases,
+  other types, constants, variables, functions, and methods are rejected.
 - Use named types in signatures and package-level declarations wherever the
   anonymous struct and unnamed interface rules apply. This includes callbacks
   and repository method signatures. Named interfaces may embed named

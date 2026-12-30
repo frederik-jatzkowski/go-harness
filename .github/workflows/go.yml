@@ -1,0 +1,63 @@
+name: Go
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: local
+  GOWORK: "off"
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.1"
+      - run: go mod tidy -diff
+      - run: go vet ./...
+      - run: go test ./...
+      - run: go tool go-harness check
+
+  repository:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.1"
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [[ -n "$unformatted" ]]; then
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: Check the generated skill
+        run: |
+          go tool go-harness skill generate \
+            --name backend-architecture \
+            --use "Use when adding or changing Go declarations, packages, or signatures in go-harness." \
+            > .agents/skills/backend-architecture/SKILL.md
+          git diff --exit-code -- .agents/skills/backend-architecture/SKILL.md
+      - name: Check installation as a Go tool
+        run: |
+          workspace=$(mktemp -d)
+          cd "$workspace"
+          go mod init example.test/consumer
+          go mod edit -replace "github.com/frederik-jatzkowski/go-harness=$GITHUB_WORKSPACE"
+          go get -tool github.com/frederik-jatzkowski/go-harness/cmd/go-harness@v0.0.0
+          mkdir -p internal/domain/orders
+          printf 'architecture:\n  layers:\n    domain:\n      path: internal/domain\n' > go-harness.yaml
+          printf 'package orders\n\ntype Service struct{}\n' > internal/domain/orders/service.go
+          go tool go-harness check
+          go tool go-harness report domain | grep -F '## orders'

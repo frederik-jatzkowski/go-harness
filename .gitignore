@@ -1,3 +1,7 @@
 /archimedes-architecture-report.md
 /go-harness-architecture-report.md
 /go-harness.exe
+/go-harness
+/.docs-venv/
+/site/
+/scripts/__pycache__/

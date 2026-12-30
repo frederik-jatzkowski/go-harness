@@ -9,8 +9,8 @@ use cases, then open the linked declarations and read the patch.
 From the target module, run:
 
 ```sh
-go-harness report domain --diff
-go-harness report application --diff
+go tool go-harness report domain --diff
+go tool go-harness report application --diff
 ```
 
 - In the domain report, scan the affected slices and their services, repository
@@ -26,7 +26,7 @@ go-harness report application --diff
 
 go-harness recognizes the complete architecture from active, type-checked Go
 source before applying the report selection. Full reports do no version control
-work. Like [checks](getting-started.md#check-a-module), they honor Go build
+work. Like [checks](reference.md#build-constraints), they honor Go build
 constraints and the supplied `--tags`.
 
 Domain reports sort slices by their full path relative to the domain root.
@@ -53,7 +53,7 @@ For example, save a repository contract report under an existing `docs/`
 directory with source links relative to the report location.
 
 ```sh
-go-harness report domain --concepts=repo --link-prefix=../ > docs/repositories.md
+go tool go-harness report domain --concepts=repo --link-prefix=../ > docs/repositories.md
 ```
 
 ## What a diff shows

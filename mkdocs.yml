@@ -1,0 +1,33 @@
+site_name: go-harness
+repo_url: https://github.com/frederik-jatzkowski/go-harness
+nav:
+  - Home: README.md
+  - Quickstart: docs/quickstart.md
+  - Guides:
+      - Architecture conventions: docs/conventions.md
+      - Reviewing with reports: docs/reports.md
+      - Running in CI: docs/ci.md
+  - Reference:
+      - Configuration: docs/config.md
+      - CLI and rules: docs/reference.md
+  - Project:
+      - Contributing: CONTRIBUTING.md
+      - License: license.md
+theme:
+  name: readthedocs
+  navigation_depth: 3
+  highlightjs: false
+extra_css:
+  - styles/code.css
+plugins:
+  - search
+markdown_extensions:
+  - fenced_code
+  - codehilite:
+      guess_lang: false
+hooks:
+  - scripts/docs_site.py
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn
