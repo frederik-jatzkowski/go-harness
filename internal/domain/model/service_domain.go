@@ -1,6 +1,7 @@
 package model
 
 import (
+	"fmt"
 	"github.com/frederik-jatzkowski/go-harness/internal/domain/model/entity"
 	"github.com/frederik-jatzkowski/go-harness/internal/domain/model/value"
 	"go/ast"
@@ -24,7 +25,7 @@ func domainLayer(source modelvalue.Source, layout modelvalue.Layout, groups map[
 		if uncheckedSelector(domain.Unchecked, local) != "" {
 			continue
 		}
-		slicePath, role, valid := domainRole(local, layout.RecursiveSlices)
+		slicePath, role, valid := domainRole(local, layout.MaxDomainDepth)
 		if valid && role == "service" {
 			slicePaths[slicePath] = true
 		}
@@ -41,9 +42,13 @@ func domainLayer(source modelvalue.Source, layout modelvalue.Layout, groups map[
 			areas[selector] = append(areas[selector], dir)
 			continue
 		}
-		slicePath, role, valid := domainRole(local, layout.RecursiveSlices)
+		slicePath, role, valid := domainRole(local, layout.MaxDomainDepth)
 		if !valid {
-			diagnostics = append(diagnostics, diagnostic(source.Positions.Position(files[0].AST.Package), "domain-layout", "invalid domain slice or role package placement"))
+			message := "invalid domain slice or role package placement"
+			if slicePath != "" {
+				message = fmt.Sprintf("domain slice exceeds max_domain_depth of %d", layout.MaxDomainDepth)
+			}
+			diagnostics = append(diagnostics, diagnostic(source.Positions.Position(files[0].AST.Package), "domain-layout", message))
 			continue
 		}
 		for parent := slicePath; parent != "."; parent = path.Dir(parent) {
@@ -137,7 +142,7 @@ func domainLayer(source modelvalue.Source, layout modelvalue.Layout, groups map[
 	return modelentity.NewDomainLayer(domain.Path, packages, roots, uncheckedAreas(domain.Unchecked, areas)), diagnostics
 }
 
-func domainRole(dir string, recursive bool) (string, string, bool) {
+func domainRole(dir string, maxDepth int) (string, string, bool) {
 	if dir == "." {
 		return ".", "service", true
 	}
@@ -158,7 +163,7 @@ func domainRole(dir string, recursive bool) (string, string, bool) {
 	if role != "service" {
 		parts = parts[:len(parts)-1]
 	}
-	return strings.Join(parts, "/"), role, recursive || len(parts) == 1
+	return strings.Join(parts, "/"), role, maxDepth == 0 || len(parts) <= maxDepth
 }
 
 func packageNames(source modelvalue.Source, files []modelvalue.File, name string) []modelvalue.Diagnostic {

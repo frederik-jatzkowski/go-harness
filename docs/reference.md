@@ -85,7 +85,7 @@ These run first. Fix them to see the findings of the other rules.
 |---|---|
 | `recognition` | Give the package or declaration a role from the [conventions](conventions.md), or list the package as [unchecked](config.md#unchecked-paths). |
 | `package-name` | Rename the package to the name in the message. |
-| `domain-layout` | Move the package to a slice root or one of its role directories. Nested slices need `recursive_slices`. |
+| `domain-layout` | Move the package to a slice root or one of its role directories. Keep slice nesting within `max_domain_depth`. |
 | `application-layout` | Use an App directory with optional `dto` and `mapping` packages. |
 | `rootentity` | Attach the directive once, to an original entity type. |
 

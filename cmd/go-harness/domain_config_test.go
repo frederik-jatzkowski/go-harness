@@ -7,7 +7,7 @@ import (
 )
 
 func TestDomainConfig(t *testing.T) {
-	const domain = "architecture:\n  layers:\n    domain:\n      path: internal/domain\n      recursive_slices: true\n"
+	const domain = "architecture:\n  layers:\n    domain:\n      path: internal/domain\n      max_domain_depth: 2\n"
 	const configPath = "internal/domain/orders/shipping/config/"
 	for _, tc := range []struct {
 		name, file, layout, source, want string

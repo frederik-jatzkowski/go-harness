@@ -2,7 +2,7 @@ architecture:
   layers:
     domain:
       path: internal/domain
-      recursive_slices: true
+      max_domain_depth: 0
     application:
       path: internal/application
   unchecked:

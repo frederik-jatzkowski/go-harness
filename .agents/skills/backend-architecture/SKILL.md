@@ -58,8 +58,11 @@ package-level declaration needs a recognized role.
 
 ## Domain
 
-Use `internal/domain/<feature>` for a domain slice. Nest
-child slices under their owning feature, such as `internal/domain/orders/shipping`. Put domain processes at the slice root
+Use `internal/domain/<feature>` for a domain slice. Nest child slices under their owning
+feature, such as `internal/domain/orders/shipping`.
+Slice nesting has no depth limit.
+Count top-level slices as depth 1. Role directories do not count toward depth.
+Put domain processes at the slice root
 and data and contracts in the role directories below. The slice package name
 matches its directory.
 

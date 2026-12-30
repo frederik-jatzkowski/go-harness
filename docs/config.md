@@ -11,7 +11,7 @@ architecture:
   layers:
     domain:
       path: internal/domain
-      recursive_slices: true
+      max_domain_depth: 0
       unchecked:
         - "**/settings/**"
     application:
@@ -48,7 +48,7 @@ Keys are relative to `architecture.layers.domain`.
 
 | Key | Default | Effect |
 |---|---|---|
-| `recursive_slices` | `false` | Allow child slices below top-level slices. |
+| `max_domain_depth` | `1` | Maximum slice nesting depth. Use `0` for unlimited nesting. Negative values are invalid. |
 | `domain_prefixed_packages` | `true` | Require names like `ordersentity` and `ordersconfig` using the immediate slice name. Set to `false` for `entity`, `value`, `config`, and `repository`. |
 | `allow_anonymous_structs` | `false` | Allow inline structs in package-level signatures, including callbacks and named function types. Named struct fields and function bodies are outside this rule. |
 | `allow_unnamed_interfaces` | `false` | Allow inline interfaces in package-level declarations and signatures. Generic constraints have a separate option. |
@@ -61,6 +61,15 @@ Keys are relative to `architecture.layers.domain`.
 | `rules.entity.field_visibility` | `unexported` | Require entity fields to be `exported` or `unexported`. |
 | `rules.value.field_visibility` | `exported` | Require value fields to be `exported` or `unexported`. |
 | `rules.value.require_nested_value_validation` | `true` | Check nested domain-value validation in existing `Validate() error` methods. |
+
+A top-level slice has depth 1, and its child has depth 2. Technical role
+directories (`entity`, `value`, `repository`, and `config`) do not count toward
+slice depth. The domain root is depth 0. Unchecked packages remain exempt from
+layout rules.
+
+To migrate an existing configuration, replace `recursive_slices: false` with
+`max_domain_depth: 1` (or omit the setting), and `recursive_slices: true` with
+`max_domain_depth: 0`. The previous key is no longer accepted.
 
 The repository rules have no configurable options.
 

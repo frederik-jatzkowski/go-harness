@@ -118,7 +118,7 @@ func enumPlacement(layout modelvalue.Layout, dir string) (string, bool) {
 		if uncheckedSelector(domain.Unchecked, local) != "" {
 			return "", true
 		}
-		_, role, valid := domainRole(local, layout.RecursiveSlices)
+		_, role, valid := domainRole(local, layout.MaxDomainDepth)
 		return "value", valid && role == "value"
 	}
 	if application := layout.Application; application != nil && inside(application.Path, dir) {

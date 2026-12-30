@@ -26,9 +26,12 @@ package-level declaration needs a recognized role.
 {{if .Layout.Domain -}}
 ## Domain
 
-Use `{{.Layout.Domain.Path}}/<feature>` for a domain slice. {{if .Layout.RecursiveSlices}}Nest
-child slices under their owning feature, such as `{{.Layout.Domain.Path}}/orders/shipping`.{{else}}Keep
-slices one level below the domain root.{{end}} Put domain processes at the slice root
+Use `{{.Layout.Domain.Path}}/<feature>` for a domain slice. {{if eq .Layout.MaxDomainDepth 1}}Keep
+slices one level below the domain root.{{else}}Nest child slices under their owning
+feature, such as `{{.Layout.Domain.Path}}/orders/shipping`.
+{{if eq .Layout.MaxDomainDepth 0}}Slice nesting has no depth limit.{{else}}Use at most {{.Layout.MaxDomainDepth}} levels of slice nesting.{{end}}{{end}}
+Count top-level slices as depth 1. Role directories do not count toward depth.
+Put domain processes at the slice root
 and data and contracts in the role directories below. The slice package name
 matches its directory.
 

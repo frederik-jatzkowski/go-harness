@@ -14,7 +14,9 @@ import (
 // valid Go source before an agent can learn how to fix it.
 func TestGenerateSkill(t *testing.T) {
 	root := fixture(t, map[string]string{
-		"go-harness.yaml": "architecture:\n  layers:\n    domain:\n      path: core\n    application:\n      path: usecases\n",
+		"go-harness.yaml":       "architecture:\n  layers:\n    domain:\n      path: core\n    application:\n      path: usecases\n",
+		"policy/unlimited.yaml": "architecture:\n  layers:\n    domain:\n      path: core\n      max_domain_depth: 0\n",
+		"policy/bounded.yaml":   "architecture:\n  layers:\n    domain:\n      path: core\n      max_domain_depth: 3\n",
 		"policy/flat.yaml": `architecture:
   layers:
     domain:
@@ -41,7 +43,11 @@ func TestGenerateSkill(t *testing.T) {
 		present, absent []string
 	}{
 		// Prevents defaults and configured paths from disappearing in the generated guide.
-		{"defaults", "", []string{"`core/<feature>`", "`usecases/<feature>`", "`ordersentity`", "at most 1 package-level type declaration", "//goharness:domain:rootentity", "MarshalText()", "input.Validate()"}, []string{"Add a regular `README.md`", "Nest\nchild slices"}},
+		{"defaults", "", []string{"`core/<feature>`", "`usecases/<feature>`", "`ordersentity`", "slices one level below the domain root", "at most 1 package-level type declaration", "//goharness:domain:rootentity", "MarshalText()", "input.Validate()"}, []string{"Add a regular `README.md`", "Nest\nchild slices"}},
+		// Prevents: Unlimited nesting being described as bounded in agent guidance.
+		{"unlimited", "policy/unlimited.yaml", []string{"Slice nesting has no depth limit", "Role directories do not count toward depth"}, []string{"slices one level below the domain root"}},
+		// Prevents: A bounded layout being described as unlimited in agent guidance.
+		{"bounded", "policy/bounded.yaml", []string{"Use at most 3 levels of slice nesting"}, []string{"Slice nesting has no depth limit"}},
 		// Prevents the guide from teaching inactive rule requirements or presenting an omitted layer.
 		{"overrides", "policy/flat.yaml", []string{"| Entities | `entity` | `entity` |", "at most 2 package-level type declarations", "Add a regular `README.md`", "Use named generic constraints", "Make entity struct fields exported"}, []string{"## Application", "`ordersentity`", "//goharness:domain:rootentity", "MarshalText()", "Reserve the Go zero value"}},
 	}

@@ -2,7 +2,7 @@ package modelvalue
 
 type Layout struct {
 	Domain, Application    *LayerLayout
-	RecursiveSlices        bool
+	MaxDomainDepth         int
 	DomainPrefixedPackages bool
 	Unchecked              []string
 }

@@ -45,6 +45,12 @@ func (Item) Get() int { return 1 }
 		{name: "explicit unchecked", config: domain + "      unchecked: [orders/**]\n", service: service, item: item, command: "report", expected: "### unchecked"},
 		// Prevents overlapping wildcard selectors from choosing a winner by list order.
 		{name: "selector collision", config: domain + "      unchecked: ['**/entity/**', 'orders/**']\n", service: service, item: item, command: "check", expected: "overlapping unchecked selectors", code: 2},
+		// Prevents: A negative depth becoming an unlimited or unusable layout.
+		{name: "negative depth", config: domain + "      max_domain_depth: -1\n", service: service, item: item, command: "check", expected: "max_domain_depth cannot be negative", code: 2},
+		// Prevents: A fractional depth being truncated silently.
+		{name: "fractional depth", config: domain + "      max_domain_depth: 1.5\n", service: service, item: item, command: "check", expected: "max_domain_depth must be an integer", code: 2},
+		// Prevents: The obsolete boolean key being silently ignored.
+		{name: "obsolete recursion", config: domain + "      recursive_slices: true\n", service: service, item: item, command: "check", expected: "recursive_slices", code: 2},
 		// Prevents misspelled rule keys from silently falling through to defaults.
 		{name: "unknown option", config: domain + "      rules:\n        service:\n          allow_private_helper: false\n", service: service, item: item, command: "check", expected: "allow_private_helper", code: 2},
 	}
@@ -89,10 +95,14 @@ func (Item) Get() int { return 1 }
 // package from bypassing the flat domain, while preserving application-only use.
 func TestLayerLayouts(t *testing.T) {
 	cases := []struct{ name, config, file, body, want string }{
-		// Prevents nested slices from passing when recursive_slices is omitted.
+		// Prevents: Nested slices passing when max_domain_depth is omitted.
 		{"flat", "    domain:\n      path: internal/domain\n", "internal/domain/a/b/value/id.go", "package bvalue\ntype ID int", "domain-layout"},
-		// Prevents nested slices from being rejected once recursion is enabled.
-		{"recursive", "    domain:\n      path: internal/domain\n      recursive_slices: true\n", "internal/domain/a/b/value/id.go", "package bvalue\ntype ID int", ""},
+		// Prevents: Unlimited nesting being rejected.
+		{"unlimited", "    domain:\n      path: internal/domain\n      max_domain_depth: 0\n", "internal/domain/a/b/c/value/id.go", "package cvalue\ntype ID int", ""},
+		// Prevents: The role directory counting against the configured depth.
+		{"at limit", "    domain:\n      path: internal/domain\n      max_domain_depth: 2\n", "internal/domain/a/b/value/id.go", "package bvalue\ntype ID int", ""},
+		// Prevents: A service package exceeding the configured depth.
+		{"beyond limit", "    domain:\n      path: internal/domain\n      max_domain_depth: 2\n", "internal/domain/a/b/c/service.go", "package c\ntype Service struct{}", "[domain-layout] domain slice exceeds max_domain_depth of 2"},
 		// Prevents an inactive tagged file from blocking the selected build.
 		{"inactive file", "    domain:\n      path: internal/domain\n", "internal/domain/a/invalid.go", "//go:build harness_test_tag\n\npackage a\ntype Service struct{}", ""},
 		// Prevents application recognition from depending on a configured domain.
@@ -169,6 +179,8 @@ func TestTypedEnums(t *testing.T) {
 	cases := []struct{ name, config, file, source, want string }{
 		// Prevents ordinary typed iota and inherited declarations from requiring go-enum comments.
 		{"plain iota", domain, "internal/domain/orders/value/kind.go", "package ordersvalue\ntype Kind uint8\nconst (_ Kind = iota; Ready; Closed)\n" + codec, ""},
+		// Prevents: A valid enum in a slice at the depth limit being rejected.
+		{"nested enum", domain + "      max_domain_depth: 2\n", "internal/domain/orders/shipping/value/kind.go", "package shippingvalue\ntype Kind uint8\nconst (_ Kind = iota; Ready)\n" + codec, ""},
 		// Prevents explicit numbering from being mistaken for a named zero or a non-enum.
 		{"explicit numbering", domain, "internal/domain/orders/value/kind.go", "package ordersvalue\ntype Kind uint8\nconst (Ready Kind = 1; Closed Kind = 2)\n" + codec, ""},
 		// Prevents builtin, unrelated constants from being treated as enums across the module.

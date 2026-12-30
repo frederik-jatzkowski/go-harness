@@ -7,7 +7,10 @@ the rules a module can override.
 ## Domain
 
 Put a feature in `<domain-root>/<slice>`. Domain slices are flat by default.
-With `recursive_slices: true`, child slices can live under their owning slice.
+Set `max_domain_depth` to allow child slices under their owning slice. The
+default of `1` allows only top-level slices, `2` allows one level of children,
+and `0` allows unlimited nesting. Technical role directories do not count toward
+the depth limit.
 A slice's root package matches the directory name.
 
 | Role in an `orders` slice | Directory within the slice | Default package |

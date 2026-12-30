@@ -38,7 +38,7 @@ type layersConfig struct {
 }
 type domainConfig struct {
 	Path                    string
-	RecursiveSlices         bool `mapstructure:"recursive_slices"`
+	MaxDomainDepth          int  `mapstructure:"max_domain_depth"`
 	DomainPrefixedPackages  bool `mapstructure:"domain_prefixed_packages"`
 	AllowAnonymousStructs   bool `mapstructure:"allow_anonymous_structs"`
 	AllowUnnamedInterfaces  bool `mapstructure:"allow_unnamed_interfaces"`
@@ -75,7 +75,10 @@ func Load(root, filename string) (modelvalue.Layout, checksvalue.Rules, map[stri
 		service := servicevalue.DefaultConfig()
 		entity := entityrulevalue.DefaultConfig()
 		value := valuerulevalue.DefaultConfig()
-		v.SetDefault("architecture.layers.domain.recursive_slices", false)
+		v.SetDefault("architecture.layers.domain.max_domain_depth", 1)
+		if _, ok := v.Get("architecture.layers.domain.max_domain_depth").(int); !ok {
+			return modelvalue.Layout{}, checksvalue.Rules{}, nil, fmt.Errorf("max_domain_depth must be an integer")
+		}
 		v.SetDefault("architecture.layers.domain.domain_prefixed_packages", true)
 		v.SetDefault("architecture.layers.domain.allow_anonymous_structs", false)
 		v.SetDefault("architecture.layers.domain.allow_unnamed_interfaces", false)
@@ -110,7 +113,10 @@ func Load(root, filename string) (modelvalue.Layout, checksvalue.Rules, map[stri
 	rules := checksvalue.Rules{Enums: raw.Architecture.Enums}
 	if d := raw.Architecture.Layers.Domain; d != nil {
 		layout.Domain = &modelvalue.LayerLayout{Path: d.Path, Unchecked: d.Unchecked}
-		layout.RecursiveSlices = d.RecursiveSlices
+		layout.MaxDomainDepth = d.MaxDomainDepth
+		if d.MaxDomainDepth < 0 {
+			return layout, rules, nil, fmt.Errorf("max_domain_depth cannot be negative")
+		}
 		layout.DomainPrefixedPackages = d.DomainPrefixedPackages
 		rules.Signature.AllowAnonymousStructs = d.AllowAnonymousStructs
 		rules.Signature.AllowUnnamedInterfaces = d.AllowUnnamedInterfaces
