@@ -1,0 +1,10 @@
+skill:
+  command: go tool -C tools/go-harness go-harness --root ../..
+
+plugins:
+  domain:
+    path: internal/domain
+  imports:
+    deny:
+      - directory: internal/domain
+        packages: [net/http, database/sql]

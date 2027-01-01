@@ -30,10 +30,13 @@ jobs:
 The job fails on any finding. If your module uses custom build tags, add one check for
 each combination, such as `go tool go-harness check --tags preview`.
 
+With [your own plugins](plugins.md), run the command of your tool module instead.
+
 ## Keep the generated skill current
 
 If you commit a generated skill, add a step that regenerates it and fails when the
-result differs. Use the same `--name` and `--use` values as in the committed file.
+result differs. Use the same `--name` and `--use` values as in the committed skill.
+`git add --intent-to-add` makes the comparison include new reference files.
 
 ```yaml
       - name: Check the generated skill
@@ -41,8 +44,9 @@ result differs. Use the same `--name` and `--use` values as in the committed fil
           go tool go-harness skill generate \
             --name backend-architecture \
             --use "Use when changing Go backend declarations." \
-            > .agents/skills/backend-architecture/SKILL.md
-          git diff --exit-code -- .agents/skills/backend-architecture/SKILL.md
+            --output .agents/skills/backend-architecture
+          git add --intent-to-add -- .agents/skills/backend-architecture
+          git diff --exit-code -- .agents/skills/backend-architecture
 ```
 
 The skill can change when you update go-harness. Regenerate it in the same commit.

@@ -1,7 +1,7 @@
 # Architecture conventions
 
-Every checked package and package-level declaration needs a recognized role.
-These conventions describe the defaults. See [Configuration](config.md) for
+The curated plugins recognize the roles below. Every package they check and every
+package-level declaration in it needs one. These conventions describe the defaults. See [Configuration](config.md) for
 the rules a module can override.
 
 ## Domain
@@ -82,4 +82,4 @@ Place domain enums in `value` and application enums in `dto`.
 By default, reserve the Go zero value and provide
 `MarshalText() ([]byte, error)` on the enum value and
 `UnmarshalText([]byte) error` on its pointer. Handwritten and generated
-methods qualify. These checks also apply in unchecked packages.
+methods qualify. The `enums` plugin enforces these rules, also in unchecked packages.

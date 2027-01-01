@@ -1,6 +1,8 @@
 # Reports
 
-Each report is a Markdown map of one architecture layer. Use a diff report at
+A report is a Markdown map of the module from the view of one plugin. The `domain` and
+`application` plugins each describe their layer, and [your own plugins](plugins.md) can
+add reports. Use a diff report at
 the start of a code review to find the affected domain slices and application
 use cases, then open the linked declarations and read the patch.
 
@@ -14,8 +16,7 @@ go tool go-harness report application --diff
 ```
 
 - In the domain report, scan the affected slices and their services, repository
-  contracts, entities, and values. Follow the links into related types and
-  implementations to see where a change crosses a package boundary.
+  contracts, entities, and values. Follow the links into implementations to see where a change crosses a package boundary.
 - In the application report, find the affected App operations, then follow DTO
   and mapping links to check how data enters and leaves the use case.
 - Open the declaration's source and its Git diff for implementation details,
@@ -36,15 +37,14 @@ files. Empty sections are omitted.
 
 The Go snippets are App and Service type definitions, entity and value type
 definitions, repository interface definitions, and public App and Service
-method signatures. DTOs, sentinels, mappings, implementations, and references
-appear as links.
+method signatures. DTOs, sentinels, mappings, and implementations appear as links.
 
 ## Full reports and filters
 
 Omit `--diff` to see the full current layer. To narrow it further, pass a
 comma-separated list with `--concepts`.
 
-| Layer | Concepts |
+| Report | Concepts |
 |---|---|
 | `domain` | `service,repo,entity,value,config,unchecked` |
 | `application` | `app,dto,mapping,unchecked` |

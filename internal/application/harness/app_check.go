@@ -1,10 +1,11 @@
 package harness
 
-import (
-	"github.com/frederik-jatzkowski/go-harness/internal/domain/model/entity"
-	"github.com/frederik-jatzkowski/go-harness/internal/domain/model/value"
-)
+import "github.com/frederik-jatzkowski/go-harness/pkg/plugin"
 
-func (a App) Check(architecture modelentity.Architecture) []modelvalue.Diagnostic {
-	return a.checks.Check(architecture)
+// Check runs the rules of every plugin.
+func (a App) Check() []plugin.Finding {
+	for i, item := range a.plugins {
+		item.Instance.Check(a.passes[i])
+	}
+	return a.findings()
 }

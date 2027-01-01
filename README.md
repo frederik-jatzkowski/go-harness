@@ -11,6 +11,8 @@ cases, and reports every declaration that is in the wrong place or breaks a rule
 - **Check** the architecture locally and in CI.
 - **Report** a layer, or only what a change touches, as Markdown for code review.
 - **Generate a skill** that teaches coding agents the conventions your module enforces.
+- **Extend it** with your own plugins, written in Go against the same interface as the
+  built-in ones.
 
 ## Check your first module
 
@@ -20,13 +22,13 @@ With Go 1.27.1 or later, add go-harness to your module:
 go get -tool github.com/frederik-jatzkowski/go-harness/cmd/go-harness@latest
 ```
 
-Describe your layers in `go-harness.yaml` at the module root:
+Enable plugins in `go-harness.yaml` at the module root:
 
 ```yaml
-architecture:
-  layers:
-    domain:
-      path: internal/domain
+plugins:
+  domain:
+    path: internal/domain
+  enums: {}
 ```
 
 Then run the check:
@@ -50,8 +52,10 @@ and generate a report and a skill.
 - [Architecture conventions](docs/conventions.md)
 - [Reviewing changes with reports](docs/reports.md)
 - [Running in CI](docs/ci.md)
+- [Writing plugins](docs/plugins.md)
 - [Configuration](docs/config.md)
 - [CLI and rule reference](docs/reference.md)
+- [Migrating to plugins](docs/migration.md)
 - [Contributing](CONTRIBUTING.md)
 
 go-harness checks itself. See its [configuration](go-harness.yaml) and

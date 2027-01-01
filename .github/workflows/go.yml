@@ -47,8 +47,9 @@ jobs:
           go tool go-harness skill generate \
             --name backend-architecture \
             --use "Use when adding or changing Go declarations, packages, or signatures in go-harness." \
-            > .agents/skills/backend-architecture/SKILL.md
-          git diff --exit-code -- .agents/skills/backend-architecture/SKILL.md
+            --output .agents/skills/backend-architecture
+          git add --intent-to-add -- .agents/skills/backend-architecture
+          git diff --exit-code -- .agents/skills/backend-architecture
       - name: Check installation as a Go tool
         run: |
           workspace=$(mktemp -d)
@@ -57,7 +58,18 @@ jobs:
           go mod edit -replace "github.com/frederik-jatzkowski/go-harness=$GITHUB_WORKSPACE"
           go get -tool github.com/frederik-jatzkowski/go-harness/cmd/go-harness@v0.0.0
           mkdir -p internal/domain/orders
-          printf 'architecture:\n  layers:\n    domain:\n      path: internal/domain\n' > go-harness.yaml
+          printf 'plugins:\n  domain:\n    path: internal/domain\n' > go-harness.yaml
           printf 'package orders\n\ntype Service struct{}\n' > internal/domain/orders/service.go
           go tool go-harness check
           go tool go-harness report domain | grep -F '## orders'
+      - name: Check the custom plugin example
+        working-directory: examples/custom-plugin
+        run: |
+          go -C tools/go-harness mod tidy -diff
+          go -C tools/go-harness vet ./...
+          status=0
+          go tool -C tools/go-harness go-harness --root ../.. check 2> findings.txt || status=$?
+          cat findings.txt
+          test "$status" -eq 1
+          grep -F '[denied-import] internal/domain/orders cannot import net/http' findings.txt
+          go tool -C tools/go-harness go-harness --root ../.. report imports | grep -F 'net/http'

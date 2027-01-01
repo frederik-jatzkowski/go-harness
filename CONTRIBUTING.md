@@ -19,13 +19,22 @@ go tool go-harness check
 
 The last command checks go-harness against its own [configuration](go-harness.yaml).
 
-## Regenerate the architecture skill
-
-Run this after changing `go-harness.yaml` or the skill template. CI fails if the
-committed skill is out of date. On Windows, use Git Bash or PowerShell 7.
+The [custom plugin example](https://github.com/frederik-jatzkowski/go-harness/tree/main/examples/custom-plugin)
+is a module of its own. Check that it still builds after changing a package under `pkg`:
 
 ```sh
-go tool go-harness skill generate --name backend-architecture --use "Use when adding or changing Go declarations, packages, or signatures in go-harness." > .agents/skills/backend-architecture/SKILL.md
+go -C examples/custom-plugin/tools/go-harness vet ./...
+```
+
+If a `go.work` file covers your checkout, set `GOWORK=off` for that command.
+
+## Regenerate the architecture skill
+
+Run this after changing `go-harness.yaml`, the skill template, or a plugin's reference
+template. CI fails if the committed skill is out of date.
+
+```sh
+go tool go-harness skill generate --name backend-architecture --use "Use when adding or changing Go declarations, packages, or signatures in go-harness." --output .agents/skills/backend-architecture
 ```
 
 ## Preview the documentation site

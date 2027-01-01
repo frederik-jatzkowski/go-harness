@@ -4,47 +4,65 @@ go-harness loads `go-harness.yaml` from the target module by default. Use
 `--config` to select a different file. Unknown keys and values of the wrong
 type fail configuration loading.
 
+Coming from the `architecture` format? See [Migrating to plugins](migration.md).
+
 ## Example
 
 ```yaml
-architecture:
-  layers:
-    domain:
-      path: internal/domain
-      max_domain_depth: 0
-      unchecked:
-        - "**/settings/**"
-    application:
-      path: internal/application
-  unchecked:
-    - cmd/**
-    - internal/infrastructure/**
-    - internal/presentation/**
+unchecked:
+  - cmd/**
+  - internal/infrastructure/**
+  - internal/presentation/**
 
-skill:
-  permissions:
-    service_definition: confirm
-    service_public_api: confirm
-    service_private_api: free
-    aggregate_root_existence: avoid
-    mapping_definition: ""
+permissions:
+  unchecked_package_existence: confirm
+
+plugins:
+  domain:
+    path: internal/domain
+    max_domain_depth: 0
+    unchecked:
+      - "**/settings/**"
+    permissions:
+      service_definition: confirm
+      service_private_api: free
+      aggregate_root_existence: avoid
+  application:
+    path: internal/application
+    permissions:
+      mapping_definition: ""
+  enums: {}
 ```
 
-Both layers are optional. A configured layer needs a clean, module-relative
-`path` to an existing directory. Layer roots cannot overlap.
+| Key | Purpose |
+|---|---|
+| `plugins` | Enable and configure plugins. At least one is required. |
+| `unchecked` | Exempt packages from layer rules. |
+| `permissions` | Set the [permissions](#skill-permissions) for unchecked packages. |
+| `skill.command` | Set the command shown in the generated skill. Defaults to `go tool go-harness`. |
+
+## Plugins
+
+Listing a plugin enables it. Use an empty block, such as `enums: {}`, for its defaults.
+go-harness includes `domain`, `application`, and `enums`. You can also
+[write your own](plugins.md).
+
+The `domain` and `application` plugins need a clean, module-relative `path` to an existing
+directory. These directories cannot overlap. Once a layer is configured, every package
+must belong to a layer or be unchecked.
 
 ## Unchecked paths
 
-`architecture.unchecked` paths are relative to the module root. A layer's
-`unchecked` paths are relative to that layer. Both default to an empty list.
+The `unchecked` paths at the top level are relative to the module root. A layer plugin's
+`unchecked` paths are relative to its `path`. Both default to an empty list.
 A bare path matches one package. A whole `**` segment matches zero or more
 directories, so `**/settings/**` matches a settings directory and its
-descendants. Selectors may not overlap, including across module and layer
-lists. The module-wide enum rules still apply in unchecked packages.
+descendants. Selectors may not overlap, including across the top level and plugins.
+Plugins without directories of their own, such as `enums`, still check unchecked packages.
 
 ## Domain options
 
-Keys are relative to `architecture.layers.domain`.
+Keys are relative to `plugins.domain`.
 
 | Key | Default | Effect |
 |---|---|---|
@@ -67,15 +85,11 @@ directories (`entity`, `value`, `repository`, and `config`) do not count toward
 slice depth. The domain root is depth 0. Unchecked packages remain exempt from
 layout rules.
 
-To migrate an existing configuration, replace `recursive_slices: false` with
-`max_domain_depth: 1` (or omit the setting), and `recursive_slices: true` with
-`max_domain_depth: 0`. The previous key is no longer accepted.
-
 The repository rules have no configurable options.
 
 ## Application options
 
-Keys are relative to `architecture.layers.application`.
+Keys are relative to `plugins.application`.
 
 | Key | Default | Effect |
 |---|---|---|
@@ -87,9 +101,9 @@ Keys are relative to `architecture.layers.application`.
 
 The mapping rules have no configurable options.
 
-## Module-wide enum options
+## Enum options
 
-Keys are relative to `architecture.enums`.
+Keys are relative to `plugins.enums`.
 
 | Key | Default | Effect |
 |---|---|---|
@@ -100,12 +114,12 @@ See the [conventions](conventions.md#enums) for enum recognition and placement.
 
 ## Skill permissions
 
-Set `skill.permissions` to generate agent guidance. With a configured domain
-layer, omitted `config_existence` and `config_definition` both default to
+Set `permissions` in a plugin's block to generate agent guidance. With the domain
+plugin enabled, omitted `config_existence` and `config_definition` both default to
 `confirm`. Other omitted keys skip the item. Set a permission to an explicit
 empty string (`""`) to skip that item, including one with a default.
 Unknown keys and nonempty values outside the table below fail configuration
-loading. Architecture checks use the `architecture` rules.
+loading. Permissions only affect the generated skill, not the checks.
 
 | Value | Agent behavior |
 |---|---|
@@ -116,22 +130,22 @@ loading. Architecture checks use the `architecture` rules.
 Join a concept prefix and an axis with an underscore. For example,
 `entity_private_api` governs private entity operations.
 
-| Concept prefix | Supported axes |
-|---|---|
-| `domain_slice` | `existence`, `definition` |
-| `service` | `existence`, `definition`, `public_api`, `private_api` |
-| `repository` | `existence`, `definition`, `public_api` |
-| `aggregate_root` | `existence`, `definition` |
-| `entity` | `existence`, `definition`, `public_api`, `private_api` |
-| `value_object` | `existence`, `definition`, `public_api`, `private_api` |
-| `config` | `existence`, `definition` |
-| `app` | `existence`, `definition`, `public_api`, `private_api` |
-| `use_case` | `existence`, `definition` |
-| `dto` | `existence`, `definition` |
-| `dto_error_sentinel` | `existence`, `definition` |
-| `mapping` | `existence`, `definition` |
-| `enum` | `existence`, `definition` |
-| `unchecked_package` | `existence`, `definition` |
+| Block | Concept prefix | Supported axes |
+|---|---|---|
+| `plugins.domain.permissions` | `domain_slice` | `existence`, `definition` |
+| `plugins.domain.permissions` | `service` | `existence`, `definition`, `public_api`, `private_api` |
+| `plugins.domain.permissions` | `repository` | `existence`, `definition`, `public_api` |
+| `plugins.domain.permissions` | `aggregate_root` | `existence`, `definition` |
+| `plugins.domain.permissions` | `entity` | `existence`, `definition`, `public_api`, `private_api` |
+| `plugins.domain.permissions` | `value_object` | `existence`, `definition`, `public_api`, `private_api` |
+| `plugins.domain.permissions` | `config` | `existence`, `definition` |
+| `plugins.application.permissions` | `app` | `existence`, `definition`, `public_api`, `private_api` |
+| `plugins.application.permissions` | `use_case` | `existence`, `definition` |
+| `plugins.application.permissions` | `dto` | `existence`, `definition` |
+| `plugins.application.permissions` | `dto_error_sentinel` | `existence`, `definition` |
+| `plugins.application.permissions` | `mapping` | `existence`, `definition` |
+| `plugins.enums.permissions` | `enum` | `existence`, `definition` |
+| `permissions` | `unchecked_package` | `existence`, `definition` |
 
 Existence covers introducing or removing the concept. Definition covers its
 declaration, state, invariants, ownership, or dependencies. Public and private

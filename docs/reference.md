@@ -9,10 +9,9 @@ replace `go tool go-harness` with `go-harness`. In a checkout of go-harness,
 
 | Command | Result |
 |---|---|
-| `go tool go-harness check` | Check the module against the configured rules. |
-| `go tool go-harness report domain` | Print the domain layer as Markdown. |
-| `go tool go-harness report application` | Print the application layer as Markdown. |
-| `go tool go-harness skill generate` | Print a `SKILL.md` for the module's configuration. |
+| `go tool go-harness check` | Check the module with the configured plugins. |
+| `go tool go-harness report <plugin>` | Print a plugin's report as Markdown, such as `report domain` or `report application`. |
+| `go tool go-harness skill generate` | Write an agent skill for the module's configuration. |
 
 ## Flags
 
@@ -33,12 +32,17 @@ These flags work with `report`. See [Reports](reports.md) for examples.
 | `--concepts` | all | Limit the report to a comma-separated list of concepts. |
 | `--link-prefix` | none | Prefix source links, for example with `../` when saving under `docs/`. |
 
-Both of these flags are required by `skill generate`:
+`skill generate` requires all of these flags:
 
 | Flag | Purpose |
 |---|---|
 | `--name` | Set the skill name in lowercase hyphenated form. |
 | `--use` | Describe when agents should use the skill. |
+| `--output`, `-o` | Select the skill directory. Relative paths start at the module root. |
+
+The command writes `SKILL.md` and one file per plugin under `references`. It deletes
+references it generated earlier and no longer needs, and refuses to overwrite a file that
+go-harness did not generate.
 
 Skill generation reads only the configuration, so it works before the source compiles
 or passes the check.
@@ -79,7 +83,7 @@ or package omit the line and column.
 
 ### Recognition rules
 
-These run first. Fix them to see the findings of the other rules.
+These run first, for all plugins. Fix them to see the findings of the other rules.
 
 | Rule | How to fix it |
 |---|---|
@@ -90,6 +94,8 @@ These run first. Fix them to see the findings of the other rules.
 | `rootentity` | Attach the directive once, to an original entity type. |
 
 ### Domain rules
+
+The `domain` plugin reports these rules and `enum-location`.
 
 | Rule | How to fix it |
 |---|---|
@@ -108,6 +114,8 @@ These run first. Fix them to see the findings of the other rules.
 
 ### Application rules
 
+The `application` plugin reports these rules and `enum-location`.
+
 | Rule | How to fix it |
 |---|---|
 | `app` | Define one `App` and one `NewApp`, and make every other function an App method. |
@@ -119,10 +127,14 @@ These run first. Fix them to see the findings of the other rules.
 
 ### Enum rules
 
+The `enums` plugin reports `enum-zero` and `enum-marshal`.
+
 | Rule | How to fix it |
 |---|---|
 | `enum-location` | Move the enum to the package role named in the message. |
 | `enum-zero` | Reserve the zero value for an unset enum. |
 | `enum-marshal` | Implement `MarshalText` and `UnmarshalText`. |
+
+Plugins you [write yourself](plugins.md) can add rules.
 
 See [Configuration](config.md) for the options that change or disable rules.

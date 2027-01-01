@@ -1,25 +1,54 @@
 package harness
 
 import (
-	modelentity "github.com/frederik-jatzkowski/go-harness/internal/domain/model/entity"
-	modelvalue "github.com/frederik-jatzkowski/go-harness/internal/domain/model/value"
-	reportdomain "github.com/frederik-jatzkowski/go-harness/internal/domain/report"
-	reportvalue "github.com/frederik-jatzkowski/go-harness/internal/domain/report/value"
+	"fmt"
+
+	"github.com/frederik-jatzkowski/go-harness/internal/application/harness/dto"
+	"github.com/frederik-jatzkowski/go-harness/pkg/plugin"
 )
 
-func (App) BuildReport(architecture modelentity.Architecture, source modelvalue.Source, layer string, concepts []string, changedPaths func() (map[string]bool, error)) (reportvalue.Model, error) {
-	if err := source.Validate(); err != nil {
-		return reportvalue.Model{}, err
+// ValidateReport rejects a report request before the source is loaded.
+func (a App) ValidateReport(request dto.ReportRequest) error {
+	_, reporter, err := a.reporter(request.Plugin)
+	if err != nil {
+		return err
 	}
-	service := reportdomain.NewService()
-	models := service.Build(architecture, source)
+	return a.report.ValidateConcepts(request.Plugin, request.Concepts, reporter.Concepts())
+}
+
+// BuildReport describes the module from the perspective of one plugin.
+// changedPaths is nil for a full report.
+func (a App) BuildReport(request dto.ReportRequest, changedPaths func() (map[string]bool, error)) (plugin.Report, error) {
+	index, reporter, err := a.reporter(request.Plugin)
+	if err != nil {
+		return plugin.Report{}, err
+	}
+	report, err := reporter.Report(a.passes[index])
+	if err != nil {
+		return plugin.Report{}, err
+	}
+	report, err = a.report.Arrange(report, reporter.Concepts())
+	if err != nil {
+		return plugin.Report{}, err
+	}
 	var changed map[string]bool
 	if changedPaths != nil {
-		var err error
-		changed, err = changedPaths()
-		if err != nil {
-			return reportvalue.Model{}, err
+		if changed, err = changedPaths(); err != nil {
+			return plugin.Report{}, err
 		}
 	}
-	return service.Select(models, reportvalue.Selection{Layer: layer, Concepts: concepts}, changed)
+	return a.report.Select(report, request.Concepts, changed), nil
+}
+
+func (a App) reporter(name string) (int, plugin.Reporter, error) {
+	for i, item := range a.plugins {
+		if item.Name != name {
+			continue
+		}
+		if reporter, ok := item.Instance.(plugin.Reporter); ok {
+			return i, reporter, nil
+		}
+		return 0, nil, fmt.Errorf("plugin %q does not provide a report", name)
+	}
+	return 0, nil, fmt.Errorf("plugin %q is not enabled in the configuration", name)
 }

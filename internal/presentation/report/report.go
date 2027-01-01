@@ -10,13 +10,13 @@ import (
 	"strconv"
 	"strings"
 
-	reportvalue "github.com/frederik-jatzkowski/go-harness/internal/domain/report/value"
+	"github.com/frederik-jatzkowski/go-harness/pkg/plugin"
 )
 
-func Render(output io.Writer, model reportvalue.Model, linkPrefix string) error {
+// Render writes an arranged report as Markdown.
+func Render(output io.Writer, model plugin.Report, program *plugin.Program, linkPrefix string) error {
 	var buffer bytes.Buffer
-	title := map[string]string{"domain": "Domain", "application": "Application"}[model.Layer]
-	fmt.Fprintf(&buffer, "# %s\n\nModule %s\n", title, code(model.Module))
+	fmt.Fprintf(&buffer, "# %s\n\nModule %s\n", model.Title, code(program.Module))
 	for _, section := range model.Sections {
 		fmt.Fprintf(&buffer, "\n## %s\n", section.Path)
 		for _, group := range section.Groups {
@@ -26,7 +26,7 @@ func Render(output io.Writer, model reportvalue.Model, linkPrefix string) error 
 			}
 			fmt.Fprintf(&buffer, "\n### %s\n\n", heading)
 			for _, entry := range group.Entries {
-				if err := renderEntry(&buffer, model.Positions, entry, "", linkPrefix); err != nil {
+				if err := renderEntry(&buffer, program.Positions, entry, "", linkPrefix); err != nil {
 					return err
 				}
 			}
@@ -36,7 +36,7 @@ func Render(output io.Writer, model reportvalue.Model, linkPrefix string) error 
 	return err
 }
 
-func renderEntry(buffer *bytes.Buffer, positions *token.FileSet, entry reportvalue.Entry, indent, prefix string) error {
+func renderEntry(buffer *bytes.Buffer, positions *token.FileSet, entry plugin.Entry, indent, prefix string) error {
 	fmt.Fprintf(buffer, "%s- %s", indent, link(entry, prefix))
 	if entry.Modified {
 		buffer.WriteString(" (modified)")
@@ -74,7 +74,7 @@ func code(label string) string {
 	return delimiter + label + delimiter
 }
 
-func link(entry reportvalue.Entry, prefix string) string {
+func link(entry plugin.Entry, prefix string) string {
 	target := url.URL{Path: prefix + entry.File}
 	if entry.Line > 0 {
 		target.Fragment = "L" + strconv.Itoa(entry.Line)

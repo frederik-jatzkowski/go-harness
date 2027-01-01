@@ -18,10 +18,10 @@ so contributors and CI use the same version.
 Create `go-harness.yaml` in the module root:
 
 ```yaml
-architecture:
-  layers:
-    domain:
-      path: internal/domain
+plugins:
+  domain:
+    path: internal/domain
+  enums: {}
 ```
 
 ## Add a feature
@@ -117,21 +117,20 @@ In a Git repository, add `--diff` to see only what your working tree changes.
 ## Generate a skill for coding agents
 
 ```sh
-mkdir -p .agents/skills/backend-architecture
-go tool go-harness skill generate --name backend-architecture --use "Use when changing Go backend declarations." > .agents/skills/backend-architecture/SKILL.md
+go tool go-harness skill generate --name backend-architecture --use "Use when changing Go backend declarations." --output .agents/skills/backend-architecture
 ```
 
-Use the skill directory your agent reads. The skill describes the rules in your
-`go-harness.yaml`, so regenerate it whenever that file changes.
-
-On Windows, run these commands in Git Bash or PowerShell 7. Redirecting with `>` in
-Windows PowerShell 5.1 can save the file as UTF-16.
+Use the skill directory your agent reads. It now contains a short `SKILL.md` and one file
+per plugin under `references`, which agents open when they need it. Regenerate the skill
+whenever `go-harness.yaml` changes.
 
 ## Apply it to an existing module
 
-1. Point `architecture.layers` at the directories you already have. Leave out a layer you do not use.
+1. Point the `domain` and `application` plugins at the directories you already have. Leave
+   out a plugin you do not use.
 2. List packages outside the layers, such as `cmd/**` or `internal/infrastructure/**`,
-   under `architecture.unchecked`. Every other package needs a recognized role.
+   under `unchecked`. Every other package needs a recognized role.
 3. Run the check and work through the findings with the [rule reference](reference.md#rules).
    [Configuration](config.md) shows which rules you can relax.
 4. [Run the check in CI](ci.md).
+5. Add rules of your own by [writing a plugin](plugins.md).

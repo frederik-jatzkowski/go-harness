@@ -1,0 +1,17 @@
+# Enum conventions
+
+Use a locally defined integer or string type and a typed constant group. A group
+with an `iota` sequence or multiple distinct values and a named member
+identifies the type as an enum.
+
+{{if .ReserveZeroValue -}}
+- Reserve the Go zero value. Start integer members at 1 or use
+  `_ Status = iota` before the named constants. For string enums, use
+  nonempty member strings.
+{{end -}}
+{{if .RequireTextMarshaling -}}
+- Provide `MarshalText() ([]byte, error)` on the enum value and
+  `UnmarshalText([]byte) error` on its pointer. Handwritten and generated
+  methods qualify.
+{{end -}}
+These rules apply to the whole module, including unchecked packages.

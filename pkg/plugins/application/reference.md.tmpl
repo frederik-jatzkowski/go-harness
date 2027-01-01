@@ -1,0 +1,43 @@
+# Application conventions
+
+Put each App directly under `{{.Path}}/<feature>`. Use
+matching package names. Add `dto` and `mapping` packages as needed.
+
+- In `app.go`, define exactly one non-generic `App` struct and one
+  `NewApp(...) App` constructor{{if .Rules.App.AllowConstructorError}} or a constructor
+  returning `(App, error)`{{end}}. Put other operations on `App` or `*App`.
+- Name operation files `app_<use_case>.go` with lowercase words separated by
+  underscores.{{if .Rules.App.RequireUseCaseNameInExportedMethods}} Include at least
+  one exported method in each production use-case file and include the UpperCamelCase
+  use-case name in every exported method there. For example, put
+  `ReadOrderStatus` in `app_order_status.go`.{{end}}
+  A file with an explicit Go build constraint can use one final variant
+  suffix, such as `app_order_status_preview.go`. The suffix is independent of
+  the tag expression.
+- Use explicit structs and interfaces{{if .Rules.DTO.AllowEnumTypes}} and typed enums{{end}}
+  in `dto`.{{if .Rules.DTO.AllowErrorSentinels}} In `dto/errors.go`, declare
+  sentinels as `var ErrUnavailable = errors.New("unavailable")` with the unaliased
+  standard-library `errors` import.{{end}}
+- {{if .Rules.DTO.AllowEnumTypes}}Put enums in `dto` packages.{{else}}DTO packages cannot contain enums.{{end}} A locally defined
+  integer or string type is an enum if a typed constant group uses `iota` or gives it
+  multiple distinct values.
+- Keep `mapping` packages to free functions and imports. Put mapper constants
+  inside functions.
+{{if and .Domain .Rules.App.RequireDomainInputValidation}}
+Start exported App methods by validating domain-value inputs and nested fields
+in declaration order. Return the validation error and zero values for any
+other results. For an operation returning `error`:
+
+```go
+if err := input.Validate(); err != nil {
+    return err
+}
+```
+{{end}}
+{{if .Unchecked -}}
+Application paths exempt from layer rules are relative to `{{.Path}}`:
+{{range .Unchecked}}
+- `{{.}}`
+{{- end}}
+
+{{end -}}

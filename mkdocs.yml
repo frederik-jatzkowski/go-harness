@@ -7,6 +7,8 @@ nav:
       - Architecture conventions: docs/conventions.md
       - Reviewing with reports: docs/reports.md
       - Running in CI: docs/ci.md
+      - Writing plugins: docs/plugins.md
+      - Migrating to plugins: docs/migration.md
   - Reference:
       - Configuration: docs/config.md
       - CLI and rules: docs/reference.md
