@@ -67,6 +67,19 @@ directories, so `**/settings/**` matches a settings directory and its
 descendants. Selectors may not overlap, including across the top level and plugins.
 Plugins without directories of their own, such as `enums`, still check unchecked packages.
 
+## Ignored directories
+
+go-harness skips `vendor`, `testdata`, nested modules, and directories whose names start with a
+dot, like the Go command. To skip others, add Go's `ignore` directive to `go.mod`:
+
+```text
+ignore ./frontend/node_modules
+```
+
+This is useful for `node_modules`, because some npm packages contain Go files. It also makes
+`go build ./...`, `go test ./...`, and go-harness faster, because none of them search the
+directory. Without `./`, the path matches at any depth. The directive needs Go 1.25 or later.
+
 ## Skill permissions
 
 Set `permissions` in a plugin's block to generate agent guidance. Some keys have a default:

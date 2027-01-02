@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/frederik-jatzkowski/go-harness/pkg/plugin"
@@ -82,5 +83,25 @@ func TestCgo(t *testing.T) {
 	}
 	if checked != 2 {
 		t.Errorf("found %d declarations", checked)
+	}
+}
+
+// Prevents go-harness and the Go command from disagreeing about the packages of
+// a module with ignore directives.
+func TestIgnoreDirectives(t *testing.T) {
+	program := parse(t, map[string]string{
+		"go.mod":                       "module example.com/web\n\ngo 1.27.1\n\nignore (\n\t./web/generated\n\tnode_modules\n)\n",
+		"web/web.go":                   "package web\n",
+		"web/generated/broken.go":      "package broken\n\nfunc {",
+		"web/generated2/ok.go":         "package generated2\n",
+		"api/web/generated/ok.go":      "package generated\n",
+		"web/node_modules/x/broken.go": "package broken\n\nfunc {",
+	})
+	var got []string
+	for _, pkg := range program.Packages {
+		got = append(got, pkg.Dir)
+	}
+	if want := []string{"api/web/generated", "web/generated2", "web"}; !slices.Equal(got, want) {
+		t.Errorf("got packages %q, want %q", got, want)
 	}
 }

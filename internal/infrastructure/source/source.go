@@ -30,16 +30,20 @@ func Parse(root, tags string, withoutVCS bool) (*plugin.Program, error) {
 	if err != nil {
 		return nil, err
 	}
-	module := modfile.ModulePath(manifest)
-	if module == "" {
+	parsed, err := modfile.ParseLax("go.mod", manifest, nil)
+	if err != nil {
+		return nil, err
+	}
+	if parsed.Module == nil {
 		return nil, fmt.Errorf("missing module path in go.mod")
 	}
+	module := parsed.Module.Mod.Path
 	program := &plugin.Program{
 		Module: module, Positions: token.NewFileSet(), Readmes: map[string]bool{},
 		Definitions: map[*ast.Ident]types.Object{}, Functions: map[*ast.FuncDecl]plugin.Function{},
 	}
 	files := &fileCache{positions: program.Positions, parsed: map[string]*ast.File{}, parse: parser.ParseFile}
-	if err := walk(root, context, program, files); err != nil {
+	if err := walk(root, context, parsed.Ignore, program, files); err != nil {
 		return nil, err
 	}
 	options := &packages.Config{
@@ -95,7 +99,21 @@ func Parse(root, tags string, withoutVCS bool) (*plugin.Program, error) {
 	return program, nil
 }
 
-func walk(root string, context build.Context, program *plugin.Program, files *fileCache) error {
+// ignored applies the ignore directives in go.mod like the Go command. A path that
+// starts with ./ is relative to the module root. Others match at any depth.
+func ignored(dir string, directives []*modfile.Ignore) bool {
+	dir = "/" + dir + "/"
+	for _, directive := range directives {
+		name, rooted := strings.CutPrefix(directive.Path, "./")
+		name = "/" + strings.Trim(name, "/") + "/"
+		if strings.HasPrefix(dir, name) || !rooted && strings.Contains(dir, name) {
+			return true
+		}
+	}
+	return false
+}
+
+func walk(root string, context build.Context, ignore []*modfile.Ignore, program *plugin.Program, files *fileCache) error {
 	files.walked = map[*ast.File]bool{}
 	packageIndex := map[string]int{}
 	return fs.WalkDir(os.DirFS(root), ".", func(name string, entry fs.DirEntry, err error) error {
@@ -107,7 +125,8 @@ func walk(root string, context build.Context, program *plugin.Program, files *fi
 				return nil
 			}
 			base := entry.Name()
-			if strings.HasPrefix(base, ".") || base == "testdata" || base == "node_modules" || base == "vendor" {
+			// The Go command skips these directories, too.
+			if strings.HasPrefix(base, ".") || base == "testdata" || base == "vendor" || ignored(name, ignore) {
 				return fs.SkipDir
 			}
 			if _, err := os.Stat(filepath.Join(root, name, "go.mod")); err == nil {
