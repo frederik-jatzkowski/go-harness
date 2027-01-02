@@ -1,7 +1,9 @@
 unchecked:
   - cmd/**
   - internal/infrastructure/**
-  - internal/presentation/**
+  - internal/presentation/report
+  - internal/presentation/session
+  - internal/presentation/skill
   - pkg/**
 
 permissions:
@@ -47,6 +49,13 @@ plugins:
       dto_error_sentinel_definition: free
       mapping_existence: free
       mapping_definition: free
+  cobra:
+    path: internal/presentation/cli
+    permissions:
+      command_existence: confirm
+      command_definition: confirm
+      flag_existence: confirm
+      flag_definition: confirm
   enums:
     permissions:
       enum_existence: free

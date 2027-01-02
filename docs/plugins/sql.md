@@ -116,6 +116,8 @@ Concepts for `--concepts`: `database`, `migration`, `table`, `row`, `unchecked`.
 
 Set these keys under `permissions` in the plugin's block to `free`, `confirm`, or `avoid`. See
 [Skill permissions](../config.md#skill-permissions) for their meaning.
+`migration_existence` and `migration_definition` default to `avoid`, so agents add or change
+migrations only when you explicitly ask. The other keys have no default.
 
 | Key | Governs whether an agent may |
 |---|---|

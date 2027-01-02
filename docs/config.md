@@ -4,8 +4,6 @@ go-harness loads `go-harness.yaml` from the target module by default. Use
 `--config` to select a different file. Unknown keys and values of the wrong
 type fail configuration loading.
 
-Coming from the `architecture` format? See [Migrating to plugins](migration.md).
-
 ## Example
 
 ```yaml
@@ -71,10 +69,11 @@ Plugins without directories of their own, such as `enums`, still check unchecked
 
 ## Skill permissions
 
-Set `permissions` in a plugin's block to generate agent guidance. With the domain
-plugin enabled, omitted `config_existence` and `config_definition` both default to
-`confirm`. Other omitted keys skip the item. Set a permission to an explicit
-empty string (`""`) to skip that item, including one with a default.
+Set `permissions` in a plugin's block to generate agent guidance. Some keys have a default:
+`config_existence` and `config_definition` of `domain` default to `confirm`, and
+`migration_existence` and `migration_definition` of `sql` to `avoid`. Other omitted keys skip
+the item. Set a permission to an explicit empty string (`""`) to skip that item, including one
+with a default.
 Unknown keys and nonempty values outside the table below fail configuration
 loading. Permissions only affect the generated skill, not the checks.
 

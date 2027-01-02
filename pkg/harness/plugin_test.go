@@ -119,7 +119,6 @@ func TestCustomPlugins(t *testing.T) {
 		{"number for a string", layers + "    names: [a, 2]\n", []string{"check"}, 2, "line 5: plugins.adapters.names[1] must be a string", ""},
 		{"unknown root key", "uncheked: []\nplugins: {count: {}}", []string{"check"}, 2, "line 1: unknown option uncheked", ""},
 		{"permission without support", "plugins: {count: {permissions: {a: free}}}", []string{"check"}, 2, "unknown plugins.count.permissions.a", ""},
-		{"previous format", "architecture:\n  layers: {}\n", []string{"check"}, 2, "docs/migration.md", ""},
 		// Prevents anchors from being lost when a block is decoded on its own.
 		{"alias", "unchecked: &exempt [internal/**, adapters/broken]\nplugins: {adapters: {path: adapters, names: *exempt}}", []string{"check"}, 1, "limit 7", ""},
 		// Prevents custom reports from missing the shared order and filters.

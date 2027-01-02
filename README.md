@@ -71,7 +71,6 @@ oapi-codegen, and gRPC are on the [roadmap](docs/roadmap.md).
 - [Writing plugins](docs/plugins/custom.md)
 - [Configuration](docs/config.md)
 - [CLI and rule reference](docs/reference.md)
-- [Migrating to plugins](docs/migration.md)
 - [Roadmap](docs/roadmap.md)
 - [Contributing](CONTRIBUTING.md)
 

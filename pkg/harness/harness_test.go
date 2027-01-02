@@ -54,7 +54,7 @@ func (Item) Get() int { return 1 }
 		// Prevents: A fractional depth being truncated silently.
 		{name: "fractional depth", config: domain + "    max_domain_depth: 1.5\n", service: service, item: item, command: "check", expected: "line 4: plugins.domain.max_domain_depth must be an integer", code: 2},
 		// Prevents: The obsolete boolean key being silently ignored.
-		{name: "obsolete recursion", config: domain + "    recursive_slices: true\n", service: service, item: item, command: "check", expected: "recursive_slices", code: 2},
+		{name: "unknown option", config: domain + "    nested_slices: true\n", service: service, item: item, command: "check", expected: "unknown option plugins.domain.nested_slices", code: 2},
 		// Prevents misspelled rule keys from silently falling through to defaults.
 		{name: "unknown option", config: domain + "    rules:\n      service:\n        allow_private_helper: false\n", service: service, item: item, command: "check", expected: "allow_private_helper", code: 2},
 	}

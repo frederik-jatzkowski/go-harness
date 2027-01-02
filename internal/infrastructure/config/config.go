@@ -19,8 +19,6 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-const migrationGuide = "https://github.com/frederik-jatzkowski/go-harness/blob/main/docs/migration.md"
-
 // DefaultCommand runs go-harness as a tool of the checked module.
 const DefaultCommand = "go tool go-harness"
 
@@ -72,9 +70,6 @@ func Load(root, filename string, available []plugin.Plugin) (Config, error) {
 	document, err := read(filename)
 	if err != nil {
 		return Config{}, err
-	}
-	if get(document, "architecture") != nil {
-		return Config{}, fmt.Errorf("the architecture key was replaced by plugins; see %s", migrationGuide)
 	}
 	options := fileOptions{Skill: struct{ Command string }{DefaultCommand}}
 	if err := decode(document, "", &options); err != nil {

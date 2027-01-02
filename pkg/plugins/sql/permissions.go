@@ -12,7 +12,7 @@ func (sql) Permissions() []plugin.Permission {
 		{Key: "query_definition", Label: "Query definition", Action: "change SQL statements or the signatures of table operations"},
 		{Key: "row_existence", Label: "Row existence", Action: "introduce or remove row types"},
 		{Key: "row_definition", Label: "Row definition", Action: "change row types or their conversions"},
-		{Key: "migration_existence", Label: "Migration existence", Action: "add migrations"},
-		{Key: "migration_definition", Label: "Migration definition", Action: "change, renumber, or remove existing migrations"},
+		{Key: "migration_existence", Label: "Migration existence", Action: "add migrations", Default: "avoid"},
+		{Key: "migration_definition", Label: "Migration definition", Action: "change, renumber, or remove existing migrations", Default: "avoid"},
 	}
 }

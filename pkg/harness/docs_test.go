@@ -26,6 +26,9 @@ func TestPluginReferences(t *testing.T) {
 		var keys []string
 		for _, permission := range curated.(plugin.Permissioner).Permissions() {
 			keys = append(keys, permission.Key)
+			if permission.Default != "" && !regexp.MustCompile("`"+permission.Key+"`[^.]*default to\\s+`"+permission.Default+"`").MatchString(content) {
+				t.Errorf("%s.md does not describe the default %s of %s", page, permission.Default, permission.Key)
+			}
 		}
 		if got, want := strings.Join(documented, " "), strings.Join(keys, " "); got != want {
 			t.Errorf("%s.md documents the permissions %s, want %s", page, got, want)

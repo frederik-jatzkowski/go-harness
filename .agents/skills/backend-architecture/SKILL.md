@@ -47,10 +47,14 @@ out each change.
 31. **DTO error sentinel definition.** You may change DTO error sentinel names, messages, or meanings within the architecture rules and the user's request.
 32. **Mapping existence.** You may introduce or remove mapping functions within the architecture rules and the user's request.
 33. **Mapping definition.** You may change mapping names, signatures, or conversions within the architecture rules and the user's request.
-34. **Enum existence.** You may introduce or remove enum types within the architecture rules and the user's request.
-35. **Enum definition.** You may change enum type names, membership, member names, or underlying values within the architecture rules and the user's request.
-36. **Unchecked package existence.** Before you exempt packages from architecture rules or remove exemptions, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
-37. **Unchecked package definition.** Before you change the scope or placement of an unchecked package exemption, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+34. **Command existence.** Before you introduce or remove commands, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+35. **Command definition.** Before you change command names, arguments, dependencies, or behavior, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+36. **Flag existence.** Before you introduce or remove command-line flags, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+37. **Flag definition.** Before you change flag names, types, defaults, or meanings, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+38. **Enum existence.** You may introduce or remove enum types within the architecture rules and the user's request.
+39. **Enum definition.** You may change enum type names, membership, member names, or underlying values within the architecture rules and the user's request.
+40. **Unchecked package existence.** Before you exempt packages from architecture rules or remove exemptions, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
+41. **Unchecked package definition.** Before you change the scope or placement of an unchecked package exemption, obtain the user's explicit approval, preferably by showing the exact proposed changes in a plan snippet. Use the ask tool when a decision needs to be resolved separately.
 
 Choose the owning layer and package before writing a declaration. Use the existing
 feature name and its public types where they fit. Every checked package and
@@ -72,6 +76,13 @@ use cases, and optional `dto` and `mapping` packages.
 
 Read [references/application.md](references/application.md) for the conventions.
 
+## Commands
+
+Commands live in `internal/presentation/cli`. Each subcommand has a package in the directory
+of its parent command.
+
+Read [references/cobra.md](references/cobra.md) for the conventions.
+
 ## Enums
 
 Enum rules apply to the whole module, including unchecked packages.
@@ -86,7 +97,9 @@ a whole `**` segment matches zero or more directories.
 
 - `cmd/**`
 - `internal/infrastructure/**`
-- `internal/presentation/**`
+- `internal/presentation/report`
+- `internal/presentation/session`
+- `internal/presentation/skill`
 - `pkg/**`
 
 ## Verify
