@@ -19,14 +19,16 @@ go tool go-harness check
 
 The last command checks go-harness against its own [configuration](go-harness.yaml).
 
-The [custom plugin example](https://github.com/frederik-jatzkowski/go-harness/tree/main/examples/custom-plugin)
-is a module of its own. Check that it still builds after changing a package under `pkg`:
+The [examples](https://github.com/frederik-jatzkowski/go-harness/tree/main/examples) are
+modules of their own. Check them after changing a package under `pkg`. For example:
 
 ```sh
 go -C examples/custom-plugin/tools/go-harness vet ./...
+go -C examples/http-server test ./...
+go tool go-harness --root examples/http-server check
 ```
 
-If a `go.work` file covers your checkout, set `GOWORK=off` for that command.
+If a `go.work` file covers your checkout, set `GOWORK=off` for these commands.
 
 ## Regenerate the architecture skill
 

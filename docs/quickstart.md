@@ -126,11 +126,10 @@ whenever `go-harness.yaml` changes.
 
 ## Apply it to an existing module
 
-1. Point the `domain` and `application` plugins at the directories you already have. Leave
-   out a plugin you do not use.
-2. List packages outside the layers, such as `cmd/**` or `internal/infrastructure/**`,
-   under `unchecked`. Every other package needs a recognized role.
+1. Choose the [plugins](plugins/README.md) that fit, and point them at the directories you
+   already have.
+2. List packages outside the layers, such as `cmd/**`, under `unchecked`. Every other package needs a recognized role.
 3. Run the check and work through the findings with the [rule reference](reference.md#rules).
-   [Configuration](config.md) shows which rules you can relax.
+   Each plugin page shows which rules you can relax.
 4. [Run the check in CI](ci.md).
-5. Add rules of your own by [writing a plugin](plugins.md).
+5. Add rules of your own by [writing a plugin](plugins/custom.md).

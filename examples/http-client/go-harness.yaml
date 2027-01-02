@@ -1,0 +1,4 @@
+plugins:
+  http_client:
+    path: internal/infrastructure/http
+    max_resource_depth: 3

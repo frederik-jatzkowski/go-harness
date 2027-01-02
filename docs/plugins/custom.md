@@ -1,14 +1,8 @@
 # Writing plugins
 
 go-harness loads the configuration, parses and type-checks the module once, and passes
-the result to its plugins. The curated plugins use the same Go interface that is
+the result to its plugins. The [curated plugins](README.md) use the same Go interface that is
 available to you.
-
-| Plugin | Covers | Report |
-|---|---|---|
-| `domain` | Slices, services, entities, values, and repositories | Yes |
-| `application` | Apps, use cases, DTOs, and mappings | Yes |
-| `enums` | Zero values and text marshaling in the whole module | No |
 
 Plugins are compiled in. To add your own, build go-harness from a small Go module in
 your repository.

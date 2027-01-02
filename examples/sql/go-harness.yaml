@@ -1,0 +1,4 @@
+plugins:
+  sql:
+    path: internal/infrastructure/sql
+    max_table_depth: 2

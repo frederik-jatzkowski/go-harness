@@ -1,0 +1,39 @@
+# HTTP server conventions
+
+Each route segment is a directory below `{{.Path}}` with its own `Handler`.
+{{if eq .MaxRouteDepth 0}}Route nesting has no depth limit.{{else}}Nest routes at most {{.MaxRouteDepth}} level{{if gt .MaxRouteDepth 1}}s{{end}} deep.{{end}}
+{{- if ne .BasePath "/"}}
+Every route starts with `{{.BasePath}}`, which has no directory.
+{{- end}}
+
+| Put this in | File within `{{.Path}}` | Example |
+|---|---|---|
+| Handler, constructor, and routes | `orders/handler.go` | `Handler`, `NewHandler`, `Register` |
+| One HTTP method | `orders/handler_get.go` | `{{if eq .BasePath "/"}}GET /orders{{else}}GET {{.BasePath}}/orders{{end}}` |
+| Wildcard segment `{id}` | `orders/byid/handler_get.go` | `{{if eq .BasePath "/"}}GET /orders/{id}{{else}}GET {{.BasePath}}/orders/{id}{{end}}` |
+| Request and response types | `orders/dto/` | Structs, enums, and conversions |
+| Middleware | `middleware/` | `func(http.Handler) http.Handler` |
+
+- Name the package after its directory. Leave out `-`, `_`, and `.` from the segment, so
+  `/line-items` belongs in `lineitems`. Use `by<name>` for `{name}` and `{name...}`. If the
+  name is a Go keyword or a directory with another meaning, append `_`, as in `import_`.
+- Every directory between the root and a handler needs its own Handler, even without operations.
+- Put one exported method in `handler_<method>.go`, named after the HTTP method, such as
+  `Get(w http.ResponseWriter, r *http.Request)`. Write helpers as unexported methods.
+- In `handler.go`, declare the `Handler` struct, `NewHandler`, `Register(mux *http.ServeMux)`, and
+  interfaces for the handler's dependencies. `NewHandler` returns `Handler` or `(Handler, error)`.
+- In `Register`, register each method once with its full constant pattern, such as
+  `mux.HandleFunc("GET {{if ne .BasePath "/"}}{{.BasePath}}{{end}}/orders/{id}", h.Get)`, and call `Register` of every direct child.
+  You can wrap a method in middleware there.
+{{- if eq .BasePath "/"}}
+- Use `/{$}` for exactly the root path.
+{{- end}}
+- In `middleware`, export only middleware, functions that return middleware, and functions that
+  read a `context.Context`.
+- Handler packages have no package-level constants or variables and no `init` functions.
+{{if .Unchecked}}
+Paths exempt from these rules are relative to `{{.Path}}`:
+{{range .Unchecked}}
+- `{{.}}`
+{{- end}}
+{{end -}}

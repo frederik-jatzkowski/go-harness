@@ -1,8 +1,7 @@
 # Reports
 
-A report is a Markdown map of the module from the view of one plugin. The `domain` and
-`application` plugins each describe their layer, and [your own plugins](plugins.md) can
-add reports. Use a diff report at
+A report is a Markdown map of the module from the view of one plugin. All curated
+plugins except `enums` provide one, and [your own plugins](plugins/custom.md) can add more. Use a diff report at
 the start of a code review to find the affected domain slices and application
 use cases, then open the linked declarations and read the patch.
 
@@ -30,24 +29,15 @@ source before applying the report selection. Full reports do no version control
 work. Like [checks](reference.md#build-constraints), they honor Go build
 constraints and the supplied `--tags`.
 
-Domain reports sort slices by their full path relative to the domain root.
-Application reports group concepts under each App. Unchecked directories
-selected in a layer each get a subsection linking their active production Go
-files. Empty sections are omitted.
-
-The Go snippets are App and Service type definitions, entity and value type
-definitions, repository interface definitions, and public App and Service
-method signatures. DTOs, sentinels, mappings, and implementations appear as links.
+Each section covers one slice, and its concepts form groups. Unchecked directories within a
+layer get a group that links to their active production Go files. Empty sections are omitted.
 
 ## Full reports and filters
 
 Omit `--diff` to see the full current layer. To narrow it further, pass a
 comma-separated list with `--concepts`.
 
-| Report | Concepts |
-|---|---|
-| `domain` | `service,repo,entity,value,config,unchecked` |
-| `application` | `app,dto,mapping,unchecked` |
+Each [plugin page](plugins/README.md) lists the concepts of its report and what it shows.
 
 For example, save a repository contract report under an existing `docs/`
 directory with source links relative to the report location.

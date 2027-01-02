@@ -1,0 +1,31 @@
+# HTTP client conventions
+
+Each remote API has a directory below `{{.Path}}`. Below it, each segment of the API's
+paths is a directory with its own `Client`.
+{{if eq .MaxResourceDepth 0}}Resource nesting has no depth limit.{{else}}Nest resources at most {{.MaxResourceDepth}} level{{if gt .MaxResourceDepth 1}}s{{end}} deep.{{end}}
+The API directory does not count toward depth.
+
+| Put this in | File within `{{.Path}}` |
+|---|---|
+| Client for a whole API | `payments/client.go` |
+| `GET /invoices` | `payments/invoices/client_get.go` |
+| `GET /invoices/{id}` | `payments/invoices/byid/client_get.go` |
+| Request and response types | `payments/invoices/dto/` |
+
+- Name the package after its directory. Use `by<name>` for path parameters. If the name is a Go
+  keyword or a directory with another meaning, append `_`, as in `import_`.
+- Every directory between an API and a resource needs its own Client, even without requests.
+- In `client.go`, declare the `Client` struct, `NewClient`, and interfaces for its dependencies.
+  `NewClient` returns `Client` or `(Client, error)`. Pass it an `*http.Client`.
+- Call `NewClient` of every direct child, and make the children available as exported fields.
+- Put one exported method in `client_<method>.go`, named after the HTTP method, such as
+  `Post(ctx context.Context, ...)`. Write helpers as unexported methods.
+- Create requests with `http.NewRequestWithContext` and the HTTP method of the file. Leave
+  `http.DefaultClient` and shortcuts such as `http.Get` unused.
+- Client packages have no package-level constants or variables and no `init` functions.
+{{if .Unchecked}}
+Paths exempt from these rules are relative to `{{.Path}}`:
+{{range .Unchecked}}
+- `{{.}}`
+{{- end}}
+{{end -}}

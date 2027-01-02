@@ -14,4 +14,4 @@ The check exits with status 1, because the order service deliberately imports `n
 
 In your own repository, drop the `replace` directive from
 [`tools/go-harness/go.mod`](tools/go-harness/go.mod). See
-[Writing plugins](../../docs/plugins.md) for a walkthrough.
+[Writing plugins](../../docs/plugins/custom.md) for a walkthrough.

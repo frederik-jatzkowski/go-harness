@@ -30,7 +30,7 @@ jobs:
 The job fails on any finding. If your module uses custom build tags, add one check for
 each combination, such as `go tool go-harness check --tags preview`.
 
-With [your own plugins](plugins.md), run the command of your tool module instead.
+With [your own plugins](plugins/custom.md), run the command of your tool module instead.
 
 ## Keep the generated skill current
 

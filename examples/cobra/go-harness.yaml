@@ -1,0 +1,7 @@
+unchecked:
+  - cmd/**
+
+plugins:
+  cobra:
+    path: internal/presentation/cli
+    max_command_depth: 2

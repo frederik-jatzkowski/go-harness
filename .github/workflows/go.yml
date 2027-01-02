@@ -73,3 +73,13 @@ jobs:
           test "$status" -eq 1
           grep -F '[denied-import] internal/domain/orders cannot import net/http' findings.txt
           go tool -C tools/go-harness go-harness --root ../.. report imports | grep -F 'net/http'
+      - name: Check the library examples
+        run: |
+          for example in http-server:http_server http-client:http_client sql:sql cobra:cobra; do
+            directory=examples/${example%%:*}
+            go -C "$directory" mod tidy -diff
+            go -C "$directory" vet ./...
+            go -C "$directory" test ./...
+            go tool go-harness --root "$directory" check
+            go tool go-harness --root "$directory" report "${example#*:}" | grep -F '## '
+          done

@@ -1,0 +1,25 @@
+# Command conventions
+
+`{{.Path}}` contains the root command. Each subcommand is a directory in its parent's
+directory, so `{{.Path}}/orders/list` is the command `orders list`.
+{{if eq .MaxCommandDepth 0}}Command nesting has no depth limit.{{else}}Nest commands at most {{.MaxCommandDepth}} level{{if gt .MaxCommandDepth 1}}s{{end}} deep.{{end}}
+
+- Name the package after its directory, and start `Use` with the same name. Leave out `-`, so
+  `dry-run` belongs in `dryrun`. If the name is a Go keyword or a directory with another
+  meaning, append `_`, as in `import_`. The root command can have any name.
+- In `command.go`, declare `NewCommand(...) *cobra.Command`, which creates the only
+  `cobra.Command` of the package. Hold dependencies and flag values in a `Command` struct. A
+  command that only groups others can omit it.
+- Put steps in `command_<step>.go` as unexported methods of `Command`, such as `run` in
+  `command_run.go`.
+- Every directory between the root and a command needs its own command. Call `NewCommand` of
+  every direct child, and add the result with `AddCommand`.
+- Use `RunE` and the other callbacks that return an error. Return errors instead of calling
+  `os.Exit` or `log.Fatal`.
+- Command packages have no package-level constants or variables and no `init` functions.
+{{if .Unchecked}}
+Paths exempt from these rules are relative to `{{.Path}}`:
+{{range .Unchecked}}
+- `{{.}}`
+{{- end}}
+{{end -}}

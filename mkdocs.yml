@@ -3,16 +3,30 @@ repo_url: https://github.com/frederik-jatzkowski/go-harness
 nav:
   - Home: README.md
   - Quickstart: docs/quickstart.md
+  - Plugins:
+      - Overview: docs/plugins/README.md
+      - Domain:
+          - domain: docs/plugins/domain.md
+      - Application:
+          - application: docs/plugins/application.md
+      - Presentation:
+          - http_server: docs/plugins/http-server.md
+          - cobra: docs/plugins/cobra.md
+      - Infrastructure:
+          - http_client: docs/plugins/http-client.md
+          - sql: docs/plugins/sql.md
+      - Cross-cutting:
+          - enums: docs/plugins/enums.md
+      - Writing plugins: docs/plugins/custom.md
   - Guides:
-      - Architecture conventions: docs/conventions.md
       - Reviewing with reports: docs/reports.md
       - Running in CI: docs/ci.md
-      - Writing plugins: docs/plugins.md
       - Migrating to plugins: docs/migration.md
   - Reference:
       - Configuration: docs/config.md
       - CLI and rules: docs/reference.md
   - Project:
+      - Roadmap: docs/roadmap.md
       - Contributing: CONTRIBUTING.md
       - License: license.md
 theme:

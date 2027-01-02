@@ -1,0 +1,35 @@
+# SQL conventions
+
+Each database has a directory below `{{.Path}}`, and each table has a directory in its
+database. {{if eq .MaxTableDepth 1}}Tables do not nest.{{else}}Put a dependent table in the directory of its owner, such as `orders/lines`.
+{{if eq .MaxTableDepth 0}}Table nesting has no depth limit.{{else}}Nest tables at most {{.MaxTableDepth}} level{{if gt .MaxTableDepth 1}}s{{end}} deep.{{end}}{{end}}
+
+| Put this in | File within `{{.Path}}` |
+|---|---|
+| Connection and transactions | `shop/database.go` |
+| Migrations | `shop/migrations/0001_create_orders.sql` |
+| Table and constructor | `shop/orders/table.go` |
+| One operation | `shop/orders/table_find_by_id.go` |
+| Its statement | `shop/orders/table_find_by_id.sql` |
+| Row types and conversions | `shop/orders/row/` |
+
+- In `database.go`, declare the `Database` struct and `NewDatabase`. In `table.go`, declare the
+  `Table` struct and `NewTable`. Constructors return the struct, optionally with an error.
+  Both files can declare interfaces for dependencies, such as the methods shared by `*sql.DB`
+  and `*sql.Tx`.
+- Call `NewTable` of every direct child table.
+- Put one exported method in `table_<operation>.go`, such as `FindByID` in
+  `table_find_by_id.go`. Write helpers as unexported methods.
+- Embed the statement with `//go:embed table_find_by_id.sql` in an unexported string variable
+  in the same file. Name further statements `table_find_by_id_<part>.sql`.
+- Pass only these variables as statements. Express optional filters in SQL.
+- Use the `database/sql` methods that accept a context.
+- Number migrations uniquely, with the same number of digits. Endings `.up.sql` and `.down.sql`
+  are allowed.
+- Packages have no other package-level constants or variables and no `init` functions.
+{{if .Unchecked}}
+Paths exempt from these rules are relative to `{{.Path}}`:
+{{range .Unchecked}}
+- `{{.}}`
+{{- end}}
+{{end -}}

@@ -1,0 +1,9 @@
+unchecked:
+  - cmd/**
+  - internal/store
+
+plugins:
+  http_server:
+    path: internal/presentation/http
+    base_path: /api/v1
+    max_route_depth: 3

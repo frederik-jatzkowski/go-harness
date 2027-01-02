@@ -110,7 +110,7 @@ func TestCustomPlugins(t *testing.T) {
 		{"overlap", "plugins: {adapters: {path: adapters}, other: {path: adapters/store}}", []string{"check"}, 2, "overlapping layer roots", ""},
 		{"missing directory", "plugins: {adapters: {path: nowhere}}", []string{"check"}, 2, `layer directory "nowhere" is missing`, ""},
 		// Prevents mistakes in the configuration from being ignored.
-		{"unknown plugin", "plugins: {count: {}, misspelled: {}}", []string{"check"}, 2, `unknown plugin "misspelled"; available: adapters, application, count, domain, enums, other`, ""},
+		{"unknown plugin", "plugins: {count: {}, misspelled: {}}", []string{"check"}, 2, `unknown plugin "misspelled"; available: adapters, application, cobra, count, domain, enums, http_client, http_server, other, sql`, ""},
 		{"no plugins", "unchecked: []", []string{"check"}, 2, "enable at least one plugin", ""},
 		{"undecoded option", "plugins:\n  count:\n    limit: 1\n", []string{"check"}, 2, "line 3: unknown option plugins.count.limit", ""},
 		{"unknown option", "# comment\n" + layers + "    labl: {}\n", []string{"check"}, 2, "line 6: unknown option plugins.adapters.labl", ""},
